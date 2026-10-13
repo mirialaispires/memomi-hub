@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f7">
+  <title>Entrar · Memomi Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/login.css">
+  <script type="module" src="../js/login.js"></script>
+</head>
+<body>
+  <main class="login">
+    <section class="login-card" aria-labelledby="login-title">
+      <img class="login-logo" src="../assets/img/memomi-logo.png" alt="Memomi" width="480" height="240">
+      <p class="login-eyebrow">MEMOMI HUB</p>
+      <h1 id="login-title">Que bom ter você por aqui!</h1>
+      <p class="login-description">Entre para cuidar do seu negócio com carinho.</p>
+
+      <form id="login-form">
+        <div class="login-field">
+          <label for="login-email">E-mail</label>
+          <input id="login-email" name="email" type="email" autocomplete="username"
+                 maxlength="254" placeholder="voce@exemplo.com" required autofocus>
+        </div>
+        <div class="login-field">
+          <label for="login-password">Senha</label>
+          <div class="password-control">
+            <input id="login-password" name="password" type="password" autocomplete="current-password"
+                   maxlength="1024" required>
+            <button class="password-toggle" id="toggle-password" type="button"
+                    aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+        <p class="login-error" id="login-error" role="alert" hidden></p>
+        <button class="login-submit" id="login-submit" type="submit" disabled>
+          <span class="login-spinner" aria-hidden="true"></span>
+          <span id="login-submit-label">Preparando acesso...</span>
+        </button>
+      </form>
+      <p class="login-footnote">Seu espaço de trabalho, com acesso protegido. <span aria-hidden="true">💜</span></p>
+    </section>
+  </main>
+</body>
+</html>

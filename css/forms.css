@@ -1,0 +1,37 @@
+/* ==========================================================
+   forms.css — campos de formulário (Input, Select, Textarea)
+   ========================================================== */
+
+:root { --danger-text: #A3335F; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.field--full { grid-column: 1 / -1; }
+.field label { font-weight: 600; font-size: 14px; }
+
+.input {
+  width: 100%; min-height: 42px; padding: 9px 12px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(49, 43, 53, 0.025);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+textarea.input { resize: vertical; min-height: 80px; }
+.input:focus { outline: none; border-color: var(--lime-300); box-shadow: 0 0 0 3px var(--lime-100); }
+.input[aria-invalid="true"] { border-color: var(--danger-text); }
+
+/* Mensagem de erro: texto + símbolo (não depende só de cor) */
+.field__error { font-size: 13px; color: var(--danger-text); }
+.field__error::before { content: "⚠ "; }
+
+/* Upload de imagem com prévia */
+.image-upload { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.image-upload__preview {
+  width: 96px; height: 96px; flex-shrink: 0; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px dashed var(--border); border-radius: var(--radius-md);
+  font-size: 12px; color: var(--text-muted); text-align: center;
+}
+.image-upload__preview img { width: 100%; height: 100%; object-fit: cover; }
+.image-upload__controls { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }

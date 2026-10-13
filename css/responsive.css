@@ -1,0 +1,75 @@
+/* ==========================================================
+   responsive.css — ajustes para tablet e celular
+   ========================================================== */
+
+/* Notebook pequeno / tablet grande */
+@media (max-width: 1024px) {
+  .main { padding: 24px 24px 40px; }
+  .topbar { padding: 12px 24px; }
+  .search { width: 220px; }
+}
+
+/* Tablet e celular: sidebar vira menu lateral que abre e fecha */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: min(290px, 85vw);
+    transform: translateX(-100%);
+    visibility: hidden; /* impede foco por teclado quando fechado */
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+  .sidebar.is-open {
+    transform: translateX(0);
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .sidebar__collapse { display: none; } /* recolher só faz sentido no desktop */
+  .topbar__menu { display: inline-flex; }
+
+  .topbar { flex-wrap: wrap; gap: 10px 12px; padding: 14px 20px; }
+  .topbar__titles { order: 1; flex: 1 1 0; }
+  .topbar__bell { order: 2; }
+  .topbar .avatar { order: 3; }
+  .topbar__menu { order: 0; }
+
+  /* Busca ocupa uma linha inteira abaixo do título */
+  .search { order: 4; width: 100%; flex-basis: 100%; }
+
+  .main { padding: 24px 20px 40px; }
+}
+
+/* Celulares (390px / 430px) */
+@media (max-width: 430px) {
+  .topbar__title { font-size: 19px; }
+  .topbar__desc { font-size: 13px; }
+  .main { padding: 20px 14px 32px; }
+  .page-toolbar { gap: 12px; margin-bottom: 18px; padding: 12px; }
+  .empty-state { margin: 24px auto; padding: 32px 20px; }
+}
+
+/* Respeita quem prefere menos animação */
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Produtos / tabelas / formulários no celular ---------- */
+@media (max-width: 768px) {
+  /* Tabela vira lista de cartões */
+  .table-wrap { background: transparent; border: 0; overflow: visible; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table, .table tbody, .table tr, .table td { display: block; }
+  .table tr { margin-bottom: 12px; padding: 6px 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+  .table td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 16px; border: 0; text-align: right; }
+  .table td::before { content: attr(data-label); font-size: 13px; color: var(--text-muted); text-align: left; }
+  .table td[data-label="Produto"], .table .actions { justify-content: flex-start; text-align: left; }
+  .table td[data-label="Produto"]::before, .table .actions::before { display: none; }
+  .table .actions { justify-content: flex-end; }
+  .product-cell { min-width: 0; }
+
+  .form-grid { grid-template-columns: 1fr; }
+  .page-toolbar__filters, .page-toolbar__actions { width: 100%; }
+  .page-toolbar__filters .search, .page-toolbar__filters .input { flex: 1 1 100%; width: 100%; }
+  .page-toolbar__actions .btn { flex: 1; }
+  .toast-container { left: 16px; right: 16px; bottom: 16px; }
+}

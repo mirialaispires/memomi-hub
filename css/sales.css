@@ -1,0 +1,34 @@
+/* ==========================================================
+   sales.css — estilos específicos da tela de Vendas
+   (carrinho da venda, resumo de valores, janela larga)
+   ========================================================== */
+
+.dialog--wide { width: min(760px, calc(100vw - 24px)); }
+
+/* Linha "escolher produto + quantidade + adicionar" */
+.add-item { display: flex; gap: 10px; }
+.add-item select { flex: 1; min-width: 0; }
+.qty-input { width: 84px; flex-shrink: 0; }
+
+/* Resumo: subtotal, desconto e total */
+.sale-summary {
+  display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 14px 16px;
+  background: #FFF8FA; border: 1px solid var(--border); border-radius: var(--radius-md);
+}
+.sale-summary > div { display: flex; justify-content: space-between; gap: 12px; }
+.sale-summary dt { color: var(--text-muted); }
+.sale-summary dd { margin: 0; font-weight: 600; }
+.sale-summary__total { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 18px; }
+.sale-summary__total dt { color: var(--text); font-weight: 700; }
+.sale-summary__total dd { font-weight: 700; }
+
+/* Dentro da janela de detalhes os blocos ficam empilhados */
+.dialog__body > * + * { margin-top: 16px; }
+.form-grid.dialog__body > * + * { margin-top: 0; } /* o formulário usa grid com gap próprio */
+
+@media (max-width: 768px) {
+  .add-item { flex-wrap: wrap; }
+  .add-item select { flex: 1 1 100%; }
+  .add-item .qty-input { flex: 1; }
+  .add-item .btn { flex: 1; }
+}

@@ -1,0 +1,95 @@
+/* ==========================================================
+   theme.css — camada de tema do Memomi Hub
+   Cores extras (da logo, das ilustrações e da referência de
+   design), fonte dos títulos, logo e pequenos detalhes.
+   Fica depois dos outros CSS (e antes do responsive.css), então
+   para voltar ao visual anterior basta remover o <link> deste arquivo.
+   ========================================================== */
+
+:root {
+  --pink-100: #F8E8EE;
+  --pink-300: #EFC1D4;
+  --lime-100: #EDF4DB;
+  --lime-300: #CBE38E;
+  --surface: #FFFFFF;
+  --bg: #FAF9F7;
+  --border: #EAE7E4;
+  --text: #302B35;
+  --text-muted: #77727B;
+
+  /* Fundos suaves (cards) */
+  --pink-50: #FDF7F9;     --lime-50: #F7FAF0;
+  --peach-50: #FCF5ED;    --lavender-100: #F1EDF8;
+  /* Tons médios */
+  --sky-100: #DDF1FA;     --sky-300: #A6DDF2;
+  --peach-100: #F4D9BD;   --peach-300: #EFC79F;
+  --lavender-300: #D8CDED;
+  /* Tons vivos (só para detalhes pequenos) */
+  --pink-500: #F080B0;    --lime-500: #B0D060;   --green-600: #7FA63A;
+  --orange-500: #FF9A3D;  --sky-500: #3CB8EA;    --lavender-500: #A98BE8;
+
+  /* Fonte dos títulos e números: arredondada, como o lettering da logo.
+     O texto corrido continua em Plus Jakarta Sans (total de 2 famílias). */
+  --font-display: "Fredoka", "Plus Jakarta Sans", system-ui, sans-serif;
+
+  /* Desenho do brotinho (usado no dashboard e na sidebar) */
+  --sprout: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 80'%3E%3Cpath d='M32 78V42' stroke='%238DB14A' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M32 46C32 31 22 22 6 22c0 15 9 24 26 24z' fill='%23B0D060'/%3E%3Cpath d='M32 36C32 21 41 10 58 8c2 15-7 28-26 28z' fill='%23C9E978'/%3E%3C/svg%3E");
+}
+
+/* ---------- Fonte dos títulos e números ---------- */
+.topbar__title, .panel h3, .detail__title h2, .empty-state h2,
+.dialog__header h2, .dialog__body h2, .stat-card__value,
+.kpi__value, .mood__quote, .reminder h3, .todo__count {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+}
+.topbar__title { font-size: 24px; font-weight: 600; }
+.topbar__desc { font-size: 13px; }
+.panel h3, .detail__title h2, .dialog__header h2, .dialog__body h2, .empty-state h2 { font-weight: 600; }
+.stat-card__value { font-size: 27px; font-weight: 600; }
+
+/* ---------- Logo na sidebar ---------- */
+.sidebar__top { padding: 12px 12px 14px; }
+.brand { align-items: center; justify-content: center; gap: 5px; min-width: 0; flex: 1; }
+.brand__name { min-width: 0; overflow: hidden; font-size: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.brand__tag { flex-shrink: 0; font-size: 9px; color: #675A77; background: var(--lavender-100); }
+.brand__asset { display: block; width: min(100%, 128px); height: auto; object-fit: contain; }
+.brand__logo { display: block; height: 60px; width: auto; }
+.brand__name[hidden] ~ .brand__asset { display: none; }
+
+@media (min-width: 769px) {
+  body.is-collapsed .brand__asset {
+    width: 48px; height: 48px; object-fit: contain;
+  }
+  body.is-collapsed .brand__logo {
+    width: 46px; height: 46px; object-fit: cover; object-position: right center; border-radius: 14px;
+  }
+  body.is-collapsed .brand__tag { display: none; }
+  body.is-collapsed .sidebar__note { display: none; }
+}
+
+/* Item ativo do menu com uma marquinha verde */
+.nav__link.is-active { box-shadow: inset 3px 0 0 var(--lime-500); }
+
+/* Recadinho no rodapé do menu */
+.sidebar__note {
+  position: relative; margin: 0 14px 10px; padding: 12px 12px 12px 52px;
+  background: var(--lime-50); border-radius: var(--radius-md);
+  font-size: 12.5px; line-height: 1.4;
+}
+.sidebar__note::before {
+  content: ""; position: absolute; left: 12px; top: 50%; width: 28px; height: 36px; margin-top: -18px;
+  background: var(--sprout) no-repeat center / contain;
+}
+@media (max-height: 720px) { .sidebar__note { display: none; } }
+
+/* Rodapé da sidebar: botões menores para o nome do negócio caber inteiro */
+.sidebar__footer { gap: 4px; padding-right: 8px; padding-left: 8px; }
+.sidebar__footer .avatar { width: 34px; height: 34px; }
+.sidebar__footer .user__action { width: 34px; height: 34px; }
+
+/* ---------- Carinha nos estados vazios ---------- */
+.empty-state::before {
+  content: ""; display: block; width: 56px; height: 56px; margin: 0 auto 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='%23F8DDE8'/%3E%3Ccircle cx='17' cy='22' r='2.2' fill='%233B2F33'/%3E%3Ccircle cx='31' cy='22' r='2.2' fill='%233B2F33'/%3E%3Cpath d='M18 29c2 3 10 3 12 0' fill='none' stroke='%233B2F33' stroke-width='2.2' stroke-linecap='round'/%3E%3Cellipse cx='13' cy='28' rx='3.2' ry='2' fill='%23F080B0' opacity='.6'/%3E%3Cellipse cx='35' cy='28' rx='3.2' ry='2' fill='%23F080B0' opacity='.6'/%3E%3Cpath d='M40 6c.3 2.6 1.6 3.9 4.8 4.8-3.2.9-4.5 2.2-4.8 4.8-.3-2.6-1.6-3.9-4.8-4.8 3.2-.9 4.5-2.2 4.8-4.8z' fill='%23FF9A3D'/%3E%3C/svg%3E") no-repeat center / contain;
+}

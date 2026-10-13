@@ -1,0 +1,17 @@
+# Credenciais e variáveis sensíveis — NUNCA enviar ao GitHub
+.env
+.env.*
+!.env.example
+
+# Dependências (quando o backend existir)
+node_modules/
+
+# Banco de dados local (quando o SQLite existir)
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db

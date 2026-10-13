@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memomi Hub</title>
+
+  <!-- Fontes: Plus Jakarta Sans (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/sales.css">
+  <link rel="stylesheet" href="../css/feature-pages.css">
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+  <!-- Ícones (sprite): definidos uma vez e reutilizados com <use> -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2 12h11l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14h2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 21h4"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-face" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="currentColor" stroke="none"/><circle cx="11.5" cy="14" r="1.7" fill="#3B2F33" stroke="none"/><circle cx="20.5" cy="14" r="1.7" fill="#3B2F33" stroke="none"/><path d="M12.5 19c1.4 2 5.6 2 7 0" fill="none" stroke="#3B2F33" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="8.5" cy="18.5" rx="2.3" ry="1.4" fill="#F080B0" stroke="none" opacity=".6"/><ellipse cx="23.5" cy="18.5" rx="2.3" ry="1.4" fill="#F080B0" stroke="none" opacity=".6"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2c.6 5.4 3.4 8.2 10 10-6.6 1.8-9.4 4.6-10 10-.6-5.4-3.4-8.2-10-10 6.6-1.8 9.4-4.6 10-10z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 4h6v3H9zM7 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3L12 4zM12 10v4M12 17v.5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="app">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu principal">
+      <div class="sidebar__top">
+        <div class="brand">
+          <span class="brand__name sr-only">memomi</span>
+          <img class="brand__asset" src="../assets/img/memomi-logo.png" alt="Memomi" width="480" height="240">
+          <span class="brand__tag">HUB</span>
+        </div>
+        <button class="icon-btn sidebar__collapse" id="btn-collapse" type="button"
+                aria-label="Recolher menu" aria-expanded="true">
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav" aria-label="Navegação">
+        <p class="nav__group">Gestão</p>
+        <ul class="nav__list">
+          <li><a class="nav__link" href="#dashboard" data-page="dashboard" title="Dashboard"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg><span class="nav__label">Dashboard</span></a></li>
+          <li><a class="nav__link" href="#produtos" data-page="produtos" title="Produtos"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg><span class="nav__label">Produtos</span></a></li>
+          <li><a class="nav__link" href="#vendas" data-page="vendas" title="Vendas"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg><span class="nav__label">Vendas</span></a></li>
+          <li><a class="nav__link" href="#clientes" data-page="clientes" title="Clientes"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span class="nav__label">Clientes</span></a></li>
+          <li><a class="nav__link" href="#estoque" data-page="estoque" title="Estoque"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="nav__label">Estoque</span></a></li>
+          <li><a class="nav__link" href="#financeiro" data-page="financeiro" title="Financeiro"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg><span class="nav__label">Financeiro</span></a></li>
+          <li><a class="nav__link" href="#relatorios" data-page="relatorios" title="Relatórios"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span class="nav__label">Relatórios</span></a></li>
+        </ul>
+
+        <p class="nav__group">Configurações</p>
+        <ul class="nav__list">
+          <li><a class="nav__link" href="#integracoes" data-page="integracoes" title="Integrações"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg><span class="nav__label">Integrações</span></a></li>
+          <li><a class="nav__link" href="#configuracoes" data-page="configuracoes" title="Configurações"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span class="nav__label">Configurações</span></a></li>
+        </ul>
+      </nav>
+
+      <p class="sidebar__note">Pequenos passos também geram grandes resultados. <span aria-hidden="true">💜</span></p>
+
+      <div class="sidebar__footer">
+        <span class="avatar" aria-hidden="true">M</span>
+        <div class="user">
+          <span class="user__name">Minha Loja</span>
+          <span class="user__role">Administrador</span>
+        </div>
+        <a class="icon-btn user__action" href="#configuracoes" aria-label="Abrir configurações" title="Configurações">
+          <svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>
+        </a>
+        <button class="icon-btn user__action" id="btn-logout" type="button" aria-label="Sair" title="Sair">
+          <svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Fundo escuro que aparece atrás do menu no celular -->
+    <div class="overlay" id="overlay" hidden></div>
+
+    <!-- ============ ÁREA PRINCIPAL ============ -->
+    <div class="content">
+      <header class="topbar">
+        <button class="icon-btn topbar__menu" id="btn-menu" type="button"
+                aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+
+        <div class="topbar__titles">
+          <h1 class="topbar__title" id="page-title">Dashboard</h1>
+          <p class="topbar__desc" id="page-desc"></p>
+        </div>
+
+        <!-- Busca global: só a interface por enquanto (funciona em etapa futura) -->
+        <div class="search">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <label class="sr-only" for="global-search">Buscar no sistema</label>
+          <input id="global-search" class="search__input" type="search" placeholder="Buscar produtos, clientes, pedidos...">
+        </div>
+
+        <button class="icon-btn topbar__bell" type="button" aria-label="Notificações">
+          <svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>
+          <span class="dot" aria-hidden="true"></span>
+        </button>
+        <span class="avatar" aria-hidden="true">M</span>
+      </header>
+
+      <main class="main" id="conteudo" tabindex="-1">
+
+        <section class="page" data-page="dashboard" hidden>
+          <div id="dash-feedback"></div>
+
+          <div class="dash-layout" id="dash-content" hidden>
+            <div class="dash-kpis" id="dash-kpis"></div>
+
+            <section class="panel dash-chart">
+              <div class="panel__head">
+                <h3>Vendas e faturamento <span class="muted" id="dash-chart-range"></span></h3>
+                <div class="legend" aria-hidden="true">
+                  <span class="legend__item legend__item--bars">Vendas (qtd)</span>
+                  <span class="legend__item legend__item--line">Faturamento</span>
+                </div>
+                <label class="sr-only" for="dash-chart-mode">Agrupar gráfico por</label>
+                <select id="dash-chart-mode" class="input">
+                  <option value="day" selected>Por dia</option>
+                  <option value="week">Por semana</option>
+                  <option value="month">Por mês</option>
+                </select>
+              </div>
+              <div class="chart-wrap" id="dash-chart"></div>
+            </section>
+
+            <div class="dash-rail">
+              <aside class="mood" id="dash-mood" aria-label="Frase do dia"></aside>
+              <section class="panel dash-actions" id="dash-actions">
+                <h3>Ações rápidas</h3>
+                <div class="quick-list">
+                  <button class="quick quick--lime" type="button" data-quick="product"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Cadastrar produto</button>
+                  <button class="quick quick--lavender" type="button" data-quick="sale"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>Nova venda</button>
+                  <a class="quick quick--outline" href="#vendas"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Ver pedidos</a>
+                </div>
+              </section>
+              <section class="reminder" id="dash-reminder"></section>
+            </div>
+
+            <section class="panel dash-recent">
+              <div class="panel__head"><h3>Pedidos recentes</h3><a class="panel__link" href="#vendas">Ver todos →</a></div>
+              <div id="dash-recent"></div>
+            </section>
+
+            <section class="panel dash-todo">
+              <div class="panel__head"><h3>Assuntos para você</h3><span class="count-pill" id="dash-todo-count"></span></div>
+              <ul class="todo-list" id="dash-todo"></ul>
+            </section>
+
+            <div class="dash-lists">
+              <section class="panel">
+                <div class="panel__head"><h3>Mais vendidos</h3><a class="panel__link" href="#produtos">Ver todos →</a></div>
+                <div id="dash-top"></div>
+              </section>
+              <section class="panel">
+                <div class="panel__head"><h3>Estoque baixo</h3><a class="panel__link" href="#produtos">Ver todos →</a></div>
+                <div id="dash-lowstock"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" data-page="produtos" hidden>
+          <div class="page-toolbar">
+            <div class="page-toolbar__filters">
+              <div class="search">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <label class="sr-only" for="products-search">Buscar produto</label>
+                <input id="products-search" class="search__input" type="search" placeholder="Buscar por nome ou SKU">
+              </div>
+              <label class="sr-only" for="products-filter-category">Filtrar por categoria</label>
+              <select id="products-filter-category" class="input"></select>
+              <label class="sr-only" for="products-filter-stock">Filtrar por estoque</label>
+              <select id="products-filter-stock" class="input">
+                <option value="">Todo o estoque</option>
+                <option value="ok">Estoque normal</option>
+                <option value="low">Estoque baixo</option>
+                <option value="out">Esgotado</option>
+              </select>
+              <label class="sr-only" for="products-sort">Ordenar produtos</label>
+              <select id="products-sort" class="input">
+                <option value="name-asc">Nome (A-Z)</option>
+                <option value="price-asc">Menor preço</option>
+                <option value="price-desc">Maior preço</option>
+                <option value="stock-asc">Menor estoque</option>
+                <option value="stock-desc">Maior estoque</option>
+              </select>
+            </div>
+            <div class="page-toolbar__actions">
+              <!-- BACKEND NECESSÁRIO: a importação da Nuvemshop precisa do servidor (token secreto) -->
+              <button class="btn btn--secondary" id="btn-import" type="button" disabled aria-describedby="import-notice">Importar da Nuvemshop</button>
+              <button class="btn btn--primary" id="btn-new-product" type="button">+ Novo produto</button>
+            </div>
+          </div>
+
+          <p class="notice" id="import-notice">A importação automática da Nuvemshop ainda não está disponível: ela depende do backend. Por enquanto, cadastre os produtos manualmente.</p>
+
+          <div class="table-wrap" id="products-table-wrap" hidden>
+            <table class="table">
+              <thead>
+                <tr><th scope="col">Produto</th><th scope="col">Categoria</th><th scope="col">Preço</th><th scope="col">Estoque</th><th scope="col">Status</th><th scope="col">Ações</th></tr>
+              </thead>
+              <tbody id="products-body"></tbody>
+            </table>
+          </div>
+          <div id="products-feedback"></div>
+        </section>
+
+        <section class="page" data-page="vendas" hidden>
+          <div class="page-toolbar">
+            <div class="page-toolbar__filters">
+              <div class="search">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <label class="sr-only" for="sales-search">Buscar venda</label>
+                <input id="sales-search" class="search__input" type="search" placeholder="Buscar por pedido ou cliente">
+              </div>
+              <label class="sr-only" for="sales-filter-status">Filtrar por status</label>
+              <select id="sales-filter-status" class="input">
+                <option value="">Todos os status</option>
+                <option value="paid">Pago</option>
+                <option value="pending">Pendente</option>
+                <option value="processing">Processando</option>
+                <option value="cancelled">Cancelado</option>
+              </select>
+              <label class="sr-only" for="sales-filter-payment">Filtrar por pagamento</label>
+              <select id="sales-filter-payment" class="input">
+                <option value="">Todas as formas</option>
+                <option value="pix">Pix</option>
+                <option value="card">Cartão</option>
+                <option value="cash">Dinheiro</option>
+                <option value="other">Outro</option>
+              </select>
+            </div>
+            <div class="page-toolbar__actions">
+              <button class="btn btn--primary" id="btn-new-sale" type="button">+ Nova venda</button>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="sales-table-wrap" hidden>
+            <table class="table">
+              <thead>
+                <tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Data</th><th scope="col">Valor</th><th scope="col">Pagamento</th><th scope="col">Status</th><th scope="col">Ações</th></tr>
+              </thead>
+              <tbody id="sales-body"></tbody>
+            </table>
+          </div>
+          <div id="sales-feedback"></div>
+        </section>
+
+        <section class="page" data-page="clientes" hidden>
+          <!-- Lista de clientes -->
+          <div id="customers-list-view">
+            <div class="page-toolbar">
+              <div class="page-toolbar__filters">
+                <div class="search">
+                  <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                  <label class="sr-only" for="customers-search">Buscar cliente</label>
+                  <input id="customers-search" class="search__input" type="search" placeholder="Buscar por nome, telefone ou e-mail">
+                </div>
+                <label class="sr-only" for="customers-filter-status">Filtrar por status</label>
+                <select id="customers-filter-status" class="input">
+                  <option value="">Todos os status</option>
+                  <option value="active">Ativos</option>
+                  <option value="inactive">Inativos</option>
+                </select>
+              </div>
+              <div class="page-toolbar__actions">
+                <button class="btn btn--primary" id="btn-new-customer" type="button">+ Novo cliente</button>
+              </div>
+            </div>
+
+            <div class="table-wrap" id="customers-table-wrap" hidden>
+              <table class="table">
+                <thead>
+                  <tr><th scope="col">Cliente</th><th scope="col">Telefone</th><th scope="col">E-mail</th><th scope="col">Compras</th><th scope="col">Última compra</th><th scope="col">Status</th><th scope="col">Ações</th></tr>
+                </thead>
+                <tbody id="customers-body"></tbody>
+              </table>
+            </div>
+            <div id="customers-feedback"></div>
+          </div>
+
+          <!-- Página de detalhes do cliente -->
+          <div id="customer-detail-view" hidden>
+            <button class="btn btn--secondary" id="btn-back-customers" type="button">← Voltar para clientes</button>
+            <div id="customer-detail"></div>
+          </div>
+        </section>
+
+        <section class="page" data-page="estoque" hidden>
+          <div class="stock-summary" id="stock-summary"></div>
+
+          <div class="page-toolbar">
+            <div class="page-toolbar__filters">
+              <div class="search">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <label class="sr-only" for="stock-search">Buscar produto no estoque</label>
+                <input id="stock-search" class="search__input" type="search" placeholder="Buscar por nome ou SKU">
+              </div>
+              <label class="sr-only" for="stock-filter-status">Filtrar por status</label>
+              <select id="stock-filter-status" class="input">
+                <option value="">Todos os status</option>
+                <option value="ok">Normal</option>
+                <option value="low">Baixo</option>
+                <option value="out">Esgotado</option>
+              </select>
+              <label class="sr-only" for="stock-filter-category">Filtrar por categoria</label>
+              <select id="stock-filter-category" class="input"></select>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="stock-table-wrap" hidden>
+            <table class="table">
+              <thead>
+                <tr><th scope="col">Produto</th><th scope="col">Categoria</th><th scope="col">Estoque atual</th><th scope="col">Mínimo</th><th scope="col">Status</th><th scope="col">Ações</th></tr>
+              </thead>
+              <tbody id="stock-body"></tbody>
+            </table>
+          </div>
+          <div id="stock-feedback"></div>
+
+          <section class="panel stock-history">
+            <div class="panel__head">
+              <h3>Histórico de movimentações</h3>
+              <label class="sr-only" for="stock-history-type">Filtrar histórico por tipo</label>
+              <select id="stock-history-type" class="input">
+                <option value="">Todos os tipos</option>
+                <option value="in">Entradas</option>
+                <option value="out">Saídas</option>
+                <option value="adjust">Ajustes</option>
+              </select>
+            </div>
+            <div id="stock-history"></div>
+          </section>
+        </section>
+
+        <section class="page" data-page="financeiro" hidden>
+          <div class="page-toolbar">
+            <div class="page-toolbar__filters">
+              <label for="fin-period" class="muted">Período:</label>
+              <select id="fin-period" class="input"></select>
+            </div>
+            <div class="page-toolbar__actions">
+              <!-- BACKEND NECESSÁRIO: o extrato do banco só pode ser lido pelo servidor (ver services/bankService.js) -->
+              <button class="btn btn--secondary" id="btn-import-statement" type="button" disabled aria-describedby="fin-notice">Importar extrato</button>
+              <button class="btn btn--secondary" id="btn-new-expense" type="button">+ Nova despesa</button>
+              <button class="btn btn--primary" id="btn-new-income" type="button">+ Nova receita</button>
+            </div>
+          </div>
+
+          <div class="fin-summary" id="fin-summary"></div>
+
+          <section class="panel fin-chart">
+            <div class="panel__head">
+              <h3>Receitas e despesas <span class="muted">– Últimos 6 meses</span></h3>
+              <div class="legend" aria-hidden="true">
+                <span class="legend__item legend__item--income">Receitas</span>
+                <span class="legend__item legend__item--expense">Despesas</span>
+              </div>
+            </div>
+            <div class="chart-wrap" id="fin-chart"></div>
+          </section>
+
+          <p class="notice" id="fin-notice">Os lançamentos são manuais. A importação do extrato bancário (PagBank) e a ligação automática com as vendas ainda não estão disponíveis: dependem do backend.</p>
+
+          <div class="page-toolbar">
+            <div class="page-toolbar__filters">
+              <div class="search">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <label class="sr-only" for="fin-search">Buscar lançamento</label>
+                <input id="fin-search" class="search__input" type="search" placeholder="Buscar por descrição ou categoria">
+              </div>
+              <label class="sr-only" for="fin-filter-type">Filtrar por tipo</label>
+              <select id="fin-filter-type" class="input">
+                <option value="">Receitas e despesas</option>
+                <option value="income">Só receitas</option>
+                <option value="expense">Só despesas</option>
+              </select>
+              <label class="sr-only" for="fin-filter-status">Filtrar por situação</label>
+              <select id="fin-filter-status" class="input">
+                <option value="">Todas as situações</option>
+                <option value="paid">Pagos / recebidos</option>
+                <option value="pending">Pendentes</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="fin-table-wrap" hidden>
+            <table class="table">
+              <thead>
+                <tr><th scope="col">Data</th><th scope="col">Descrição</th><th scope="col">Categoria</th><th scope="col">Pagamento</th><th scope="col">Valor</th><th scope="col">Status</th><th scope="col">Ações</th></tr>
+              </thead>
+              <tbody id="fin-body"></tbody>
+            </table>
+          </div>
+          <div id="fin-feedback"></div>
+        </section>
+
+        <section class="page" data-page="relatorios" hidden>
+          <div class="tabs" id="rep-tabs" role="tablist" aria-label="Tipo de relatório">
+            <button class="tab" type="button" role="tab" data-report="vendas">Vendas</button>
+            <button class="tab" type="button" role="tab" data-report="faturamento">Faturamento</button>
+            <button class="tab" type="button" role="tab" data-report="produtos">Produtos</button>
+            <button class="tab" type="button" role="tab" data-report="estoque">Estoque</button>
+            <button class="tab" type="button" role="tab" data-report="clientes">Clientes</button>
+            <button class="tab" type="button" role="tab" data-report="financeiro">Financeiro</button>
+          </div>
+
+          <section class="panel" aria-label="Filtros do relatório">
+            <div class="report-filters">
+              <div class="field"><label for="rep-period">Período</label><select class="input" id="rep-period"></select></div>
+              <div class="field"><label for="rep-product">Produto</label><select class="input" id="rep-product"></select></div>
+              <div class="field"><label for="rep-category">Categoria</label><select class="input" id="rep-category"></select></div>
+              <div class="field"><label for="rep-customer">Cliente</label><select class="input" id="rep-customer"></select></div>
+              <div class="field">
+                <label for="rep-payment">Forma de pagamento</label>
+                <select class="input" id="rep-payment">
+                  <option value="">Todas as formas</option>
+                  <option value="pix">Pix</option>
+                  <option value="card">Cartão</option>
+                  <option value="cash">Dinheiro</option>
+                  <option value="other">Outro</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <div class="report-summary" id="rep-summary" aria-live="polite"></div>
+
+          <section class="panel">
+            <div class="report-head">
+              <div>
+                <h3 id="rep-title">Vendas</h3>
+                <p class="muted" id="rep-subtitle"></p>
+              </div>
+              <!-- Hoje exporta em CSV. FUTURO: PDF (ver js/export.js) -->
+              <button class="btn btn--primary" id="rep-export" type="button">Exportar relatório (CSV)</button>
+            </div>
+            <div id="rep-table"></div>
+            <p class="muted report-note" id="rep-note"></p>
+          </section>
+        </section>
+
+        <section class="page" data-page="integracoes" hidden>
+          <p class="notice" id="int-notice">Verificando integrações disponíveis…</p>
+          <div class="int-grid" id="int-grid"></div>
+        </section>
+
+        <section class="page" data-page="configuracoes" hidden>
+          <div class="tabs" id="st-tabs" role="tablist" aria-label="Seções de configurações">
+            <button class="tab" type="button" role="tab" data-settings-tab="perfil" aria-selected="true">Perfil</button>
+            <button class="tab" type="button" role="tab" data-settings-tab="negocio">Negócio</button>
+            <button class="tab" type="button" role="tab" data-settings-tab="usuarios">Usuários</button>
+            <button class="tab" type="button" role="tab" data-settings-tab="permissoes">Permissões</button>
+            <button class="tab" type="button" role="tab" data-settings-tab="aparencia">Aparência</button>
+            <button class="tab" type="button" role="tab" data-settings-tab="notificacoes">Notificações</button>
+            <button class="tab" type="button" role="tab" data-settings-tab="integracoes">Integrações</button>
+            <button class="tab" type="button" role="tab" data-settings-tab="seguranca">Segurança</button>
+          </div>
+
+          <!-- Perfil -->
+          <section class="panel settings-panel" data-settings-panel="perfil">
+            <h3>Perfil</h3>
+            <p class="muted">Seus dados de acesso ao sistema.</p>
+            <form id="st-profile-form" novalidate>
+              <div class="form-grid">
+              <div class="field">
+                <label for="sp-name">Nome *</label>
+                <input class="input" id="sp-name" name="name" type="text" maxlength="80" aria-describedby="sp-name-error">
+                <p class="field__error" id="sp-name-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="sp-email">E-mail</label>
+                <input class="input" id="sp-email" name="email" type="email" maxlength="120" aria-describedby="sp-email-error">
+                <p class="field__error" id="sp-email-error" hidden></p>
+              </div>
+              </div>
+              <div class="settings-actions"><button class="btn btn--primary" type="submit">Salvar perfil</button></div>
+            </form>
+          </section>
+
+          <!-- Negócio -->
+          <section class="panel settings-panel" data-settings-panel="negocio" hidden>
+            <h3>Negócio</h3>
+            <p class="muted">Nome, logo e dados comerciais. O nome e o logo aparecem no menu lateral.</p>
+            <form id="st-business-form" novalidate>
+              <div class="form-grid">
+                <div class="field field--full">
+                  <label for="sb-logo">Logo</label>
+                  <div class="image-upload">
+                    <div class="image-upload__preview" id="sb-logo-preview">Logo padrão</div>
+                    <div class="image-upload__controls">
+                      <input class="input" id="sb-logo" type="file" accept="image/*">
+                      <button class="btn btn--secondary" id="sb-logo-remove" type="button" hidden>Voltar ao logo padrão</button>
+                    </div>
+                  </div>
+                </div>
+              <div class="field">
+                <label for="sb-businessName">Nome do negócio *</label>
+                <input class="input" id="sb-businessName" name="businessName" type="text" maxlength="80" aria-describedby="sb-businessName-error">
+                <p class="field__error" id="sb-businessName-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="sb-document">CPF ou CNPJ</label>
+                <input class="input" id="sb-document" name="document" type="text" inputmode="numeric" maxlength="20" aria-describedby="sb-document-error">
+                <p class="field__error" id="sb-document-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="sb-phone">Telefone</label>
+                <input class="input" id="sb-phone" name="phone" type="tel" maxlength="20" placeholder="(11) 99999-9999" aria-describedby="sb-phone-error">
+                <p class="field__error" id="sb-phone-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="sb-email">E-mail comercial</label>
+                <input class="input" id="sb-email" name="email" type="email" maxlength="120" aria-describedby="sb-email-error">
+                <p class="field__error" id="sb-email-error" hidden></p>
+              </div>
+                <div class="field field--full">
+                  <label for="sb-address">Endereço</label>
+                  <input class="input" id="sb-address" name="address" type="text" maxlength="160" aria-describedby="sb-address-error">
+                  <p class="field__error" id="sb-address-error" hidden></p>
+                </div>
+              </div>
+              <div class="settings-actions"><button class="btn btn--primary" type="submit">Salvar dados do negócio</button></div>
+            </form>
+          </section>
+
+          <!-- Usuários -->
+          <section class="panel settings-panel" data-settings-panel="usuarios" hidden>
+            <h3>Usuários</h3>
+            <p class="muted">Gerenciar vários usuários exige login real, que depende do backend. Por enquanto existe apenas o seu acesso.</p>
+            <div class="table-wrap"><table class="table">
+              <thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Perfil</th><th scope="col">Status</th></tr></thead>
+              <tbody id="st-users"></tbody>
+            </table></div>
+            <div class="settings-actions"><button class="btn btn--secondary" type="button" disabled>Convidar usuário</button></div>
+          </section>
+
+          <!-- Permissões -->
+          <section class="panel settings-panel" data-settings-panel="permissoes" hidden>
+            <h3>Permissões</h3>
+            <p class="muted">Sugestão de quem poderá acessar o quê. Isso só passa a valer com login real (backend): hoje serve de planejamento.</p>
+            <div class="table-wrap"><table class="table matrix">
+              <thead><tr><th scope="col">Área</th><th scope="col">Administrador</th><th scope="col">Gerente</th><th scope="col">Atendente</th></tr></thead>
+              <tbody>
+                <tr><td data-label="Área">Dashboard</td><td data-label="Administrador">✓</td><td data-label="Gerente">✓</td><td data-label="Atendente">✓</td></tr>
+                <tr><td data-label="Área">Produtos e Estoque</td><td data-label="Administrador">✓</td><td data-label="Gerente">✓</td><td data-label="Atendente">Só ver</td></tr>
+                <tr><td data-label="Área">Vendas e Clientes</td><td data-label="Administrador">✓</td><td data-label="Gerente">✓</td><td data-label="Atendente">✓</td></tr>
+                <tr><td data-label="Área">Financeiro e Relatórios</td><td data-label="Administrador">✓</td><td data-label="Gerente">✓</td><td data-label="Atendente">—</td></tr>
+                <tr><td data-label="Área">Integrações e Configurações</td><td data-label="Administrador">✓</td><td data-label="Gerente">—</td><td data-label="Atendente">—</td></tr>
+              </tbody>
+            </table></div>
+          </section>
+
+          <!-- Aparência -->
+          <section class="panel settings-panel" data-settings-panel="aparencia" hidden>
+            <h3>Aparência</h3>
+            <p class="muted">Escolha as cores do sistema. A prévia mostra como fica antes de salvar.</p>
+            <form id="st-theme-form" novalidate>
+              <fieldset class="presets" id="st-presets"><legend>Combinação de cores</legend></fieldset>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="sa-primary">Cor principal (botões e destaques)</label>
+                  <input class="input input--color" id="sa-primary" name="primary" type="color" aria-describedby="sa-primary-error">
+                  <p class="field__error" id="sa-primary-error" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="sa-secondary">Cor secundária (ações e detalhes)</label>
+                  <input class="input input--color" id="sa-secondary" name="secondary" type="color" aria-describedby="sa-secondary-error">
+                  <p class="field__error" id="sa-secondary-error" hidden></p>
+                </div>
+              </div>
+              <div class="theme-preview" id="st-preview">
+                <p class="muted">Prévia</p>
+                <div aria-hidden="true">
+                  <div class="theme-preview__row"><span class="btn btn--primary">Botão principal</span><span class="btn btn--secondary">Ação secundária</span></div>
+                  <div class="theme-preview__row"><span class="badge badge--ok">Pago</span><span class="badge badge--low">Pendente</span><span class="badge badge--out">Cancelado</span></div>
+                  <div class="theme-preview__row"><article class="kpi kpi--lime"><p class="kpi__label">Faturamento</p><p class="kpi__value">R$ 1.250,00</p></article></div>
+                </div>
+              </div>
+              <div class="settings-actions"><button class="btn btn--primary" type="submit">Salvar aparência</button></div>
+            </form>
+          </section>
+
+          <!-- Notificações -->
+          <section class="panel settings-panel" data-settings-panel="notificacoes" hidden>
+            <h3>Notificações</h3>
+            <p class="muted">Escolha sobre o que o sino do topo deve avisar. As mudanças são salvas na hora.</p>
+            <div id="st-notify"></div>
+          </section>
+
+          <!-- Integrações -->
+          <section class="panel settings-panel" data-settings-panel="integracoes" hidden>
+            <h3>Integrações</h3>
+            <p class="muted">Nuvemshop, PagBank, WhatsApp, Instagram, banco e outras APIs são gerenciadas na página de Integrações.</p>
+            <div class="settings-actions"><a class="btn btn--primary" href="#integracoes">Abrir Integrações</a></div>
+          </section>
+
+          <!-- Segurança -->
+          <section class="panel settings-panel" data-settings-panel="seguranca" hidden>
+            <h3>Segurança</h3>
+            <p class="muted">Troca de senha e proteção de acesso dependem do login real (backend). O que está previsto:</p>
+            <ul class="req-list">
+              <li>Senhas guardadas com hash (bcrypt), nunca em texto puro.</li>
+              <li>Sessão em cookie HttpOnly, com proteção CSRF.</li>
+              <li>Limite de tentativas de login e cabeçalhos de segurança (Helmet).</li>
+              <li>Validação de todos os dados no servidor.</li>
+            </ul>
+            <div class="settings-actions"><button class="btn btn--secondary" type="button" disabled>Alterar senha</button></div>
+
+            <h3 style="margin-top: 28px">Dados deste navegador</h3>
+            <p class="muted">Hoje os dados ficam só neste navegador. Faça um backup de vez em quando: o arquivo contém dados do seu negócio, então guarde em local seguro.</p>
+            <div class="settings-actions">
+              <button class="btn btn--primary" id="st-backup" type="button">Baixar backup (JSON)</button>
+              <button class="btn btn--danger" id="st-reset" type="button">Apagar dados deste navegador</button>
+            </div>
+          </section>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: cadastro/edição de produto ============ -->
+  <dialog class="dialog" id="product-dialog" aria-labelledby="product-dialog-title">
+    <form id="product-form" novalidate>
+      <header class="dialog__header">
+        <h2 id="product-dialog-title">Novo produto</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+
+      <div class="dialog__body form-grid">
+        <div class="field field--full">
+          <label for="pf-name">Nome *</label>
+          <input class="input" id="pf-name" name="name" type="text" maxlength="120" aria-describedby="pf-name-error">
+          <p class="field__error" id="pf-name-error" hidden></p>
+        </div>
+        <div class="field field--full">
+          <label for="pf-description">Descrição</label>
+          <textarea class="input" id="pf-description" name="description" maxlength="500" aria-describedby="pf-description-error"></textarea>
+          <p class="field__error" id="pf-description-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pf-category">Categoria *</label>
+          <input class="input" id="pf-category" name="category" type="text" list="pf-category-list" maxlength="60" aria-describedby="pf-category-error">
+          <datalist id="pf-category-list"></datalist>
+          <p class="field__error" id="pf-category-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pf-sku">Código/SKU</label>
+          <input class="input" id="pf-sku" name="sku" type="text" maxlength="40" aria-describedby="pf-sku-error">
+          <p class="field__error" id="pf-sku-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pf-price">Preço (R$) *</label>
+          <input class="input" id="pf-price" name="price" type="text" inputmode="decimal" placeholder="29,90" aria-describedby="pf-price-error">
+          <p class="field__error" id="pf-price-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pf-promoPrice">Preço promocional (R$)</label>
+          <input class="input" id="pf-promoPrice" name="promoPrice" type="text" inputmode="decimal" aria-describedby="pf-promoPrice-error">
+          <p class="field__error" id="pf-promoPrice-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pf-stock">Estoque *</label>
+          <input class="input" id="pf-stock" name="stock" type="number" min="0" step="1" aria-describedby="pf-stock-error">
+          <p class="field__error" id="pf-stock-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pf-minStock">Estoque mínimo *</label>
+          <input class="input" id="pf-minStock" name="minStock" type="number" min="0" step="1" aria-describedby="pf-minStock-error">
+          <p class="field__error" id="pf-minStock-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pf-weight">Peso (kg)</label>
+          <input class="input" id="pf-weight" name="weight" type="text" inputmode="decimal" placeholder="0,35" aria-describedby="pf-weight-error">
+          <p class="field__error" id="pf-weight-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pf-status">Status</label>
+          <select class="input" id="pf-status" name="status" aria-describedby="pf-status-error">
+            <option value="active">Ativo</option>
+            <option value="inactive">Inativo</option>
+          </select>
+          <p class="field__error" id="pf-status-error" hidden></p>
+        </div>
+        <div class="field field--full">
+          <label for="pf-image">Imagem</label>
+          <div class="image-upload">
+            <div class="image-upload__preview" id="pf-image-preview">Sem imagem</div>
+            <div class="image-upload__controls">
+              <input class="input" id="pf-image" type="file" accept="image/*">
+              <button class="btn btn--secondary" id="pf-image-remove" type="button" hidden>Remover imagem</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="dialog__footer">
+        <button class="btn btn--secondary" type="button" data-close>Cancelar</button>
+        <button class="btn btn--primary" id="pf-save" type="submit">Salvar produto</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ============ MODAL: cadastro/edição de cliente ============ -->
+  <dialog class="dialog" id="customer-dialog" aria-labelledby="customer-dialog-title">
+    <form id="customer-form" novalidate>
+      <header class="dialog__header">
+        <h2 id="customer-dialog-title">Novo cliente</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+
+      <div class="dialog__body form-grid">
+        <div class="field field--full">
+          <label for="cf-name">Nome *</label>
+          <input class="input" id="cf-name" name="name" type="text" maxlength="120" aria-describedby="cf-name-error">
+          <p class="field__error" id="cf-name-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="cf-phone">Telefone</label>
+          <input class="input" id="cf-phone" name="phone" type="tel" placeholder="(11) 99999-9999" maxlength="20" aria-describedby="cf-phone-error">
+          <p class="field__error" id="cf-phone-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="cf-email">E-mail</label>
+          <input class="input" id="cf-email" name="email" type="email" maxlength="120" aria-describedby="cf-email-error">
+          <p class="field__error" id="cf-email-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="cf-status">Status</label>
+          <select class="input" id="cf-status" name="status" aria-describedby="cf-status-error">
+            <option value="active">Ativo</option>
+            <option value="inactive">Inativo</option>
+          </select>
+          <p class="field__error" id="cf-status-error" hidden></p>
+        </div>
+      </div>
+
+      <footer class="dialog__footer">
+        <button class="btn btn--secondary" type="button" data-close>Cancelar</button>
+        <button class="btn btn--primary" id="cf-save" type="submit">Salvar cliente</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ============ MODAL: nova venda ============ -->
+  <dialog class="dialog dialog--wide" id="sale-dialog" aria-labelledby="sale-dialog-title">
+    <form id="sale-form" novalidate>
+      <header class="dialog__header">
+        <h2 id="sale-dialog-title">Nova venda</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+
+      <div class="dialog__body form-grid">
+        <div class="field field--full">
+          <label for="sf-customerId">Cliente</label>
+          <select class="input" id="sf-customerId" name="customerId" aria-describedby="sf-customerId-error"></select>
+          <p class="field__error" id="sf-customerId-error" hidden></p>
+        </div>
+
+        <div class="field field--full">
+          <label for="sf-productPick">Adicionar produto *</label>
+          <div class="add-item">
+            <select class="input" id="sf-productPick" name="productPick" aria-describedby="sf-items-error"></select>
+            <label class="sr-only" for="sf-qtyPick">Quantidade</label>
+            <input class="input qty-input" id="sf-qtyPick" name="qtyPick" type="number" min="1" step="1" value="1">
+            <button class="btn btn--secondary" id="sf-add" type="button">Adicionar</button>
+          </div>
+          <p class="field__error" id="sf-items-error" hidden></p>
+        </div>
+
+        <div class="field field--full" id="sf-items"></div>
+
+        <div class="field">
+          <label for="sf-discount">Desconto (R$)</label>
+          <input class="input" id="sf-discount" name="discount" type="text" inputmode="decimal" placeholder="0,00" aria-describedby="sf-discount-error">
+          <p class="field__error" id="sf-discount-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="sf-paymentMethod">Forma de pagamento *</label>
+          <select class="input" id="sf-paymentMethod" name="paymentMethod" aria-describedby="sf-paymentMethod-error">
+            <option value="pix">Pix</option>
+            <option value="card">Cartão</option>
+            <option value="cash">Dinheiro</option>
+            <option value="other">Outro</option>
+          </select>
+          <p class="field__error" id="sf-paymentMethod-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="sf-status">Situação do pagamento</label>
+          <select class="input" id="sf-status" name="status" aria-describedby="sf-status-error">
+            <option value="paid">Pago</option>
+            <option value="pending">Pendente</option>
+          </select>
+          <p class="field__error" id="sf-status-error" hidden></p>
+        </div>
+
+        <dl class="sale-summary field--full" aria-live="polite">
+          <div><dt>Subtotal</dt><dd id="sf-subtotal">R$ 0,00</dd></div>
+          <div><dt>Desconto</dt><dd id="sf-discount-view">- R$ 0,00</dd></div>
+          <div class="sale-summary__total"><dt>Total</dt><dd id="sf-total">R$ 0,00</dd></div>
+        </dl>
+      </div>
+
+      <footer class="dialog__footer">
+        <button class="btn btn--secondary" type="button" data-close>Cancelar</button>
+        <button class="btn btn--primary" id="sf-save" type="submit">Finalizar venda</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ============ MODAL: detalhes da venda ============ -->
+  <dialog class="dialog dialog--wide" id="sale-detail-dialog" aria-labelledby="sale-detail-title">
+    <form method="dialog">
+      <header class="dialog__header">
+        <h2 id="sale-detail-title">Pedido</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+      <div class="dialog__body" id="sale-detail-content"></div>
+      <footer class="dialog__footer">
+        <button class="btn btn--secondary" type="button" data-close>Fechar</button>
+        <button class="btn btn--primary" id="sd-paid" type="button" hidden>Marcar como pago</button>
+        <button class="btn btn--danger" id="sd-cancel" type="button" hidden>Cancelar venda</button>
+        <button class="btn btn--danger" id="sd-remove" type="button" hidden>Excluir venda</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ============ MODAL: movimentação de estoque ============ -->
+  <dialog class="dialog" id="stock-dialog" aria-labelledby="stock-dialog-title">
+    <form id="stock-form" novalidate>
+      <header class="dialog__header">
+        <h2 id="stock-dialog-title">Entrada de estoque</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+
+      <div class="dialog__body form-grid">
+        <div class="stock-product" id="sm-product"></div>
+        <div class="field">
+          <label for="sm-quantity" id="sm-quantity-label">Quantidade *</label>
+          <input class="input" id="sm-quantity" name="quantity" type="number" step="1" inputmode="numeric" aria-describedby="sm-quantity-error">
+          <p class="field__error" id="sm-quantity-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="sm-reason">Motivo *</label>
+          <input class="input" id="sm-reason" name="reason" type="text" list="sm-reason-list" maxlength="80" aria-describedby="sm-reason-error">
+          <datalist id="sm-reason-list"></datalist>
+          <p class="field__error" id="sm-reason-error" hidden></p>
+        </div>
+        <p class="stock-preview" id="sm-preview" aria-live="polite"></p>
+      </div>
+
+      <footer class="dialog__footer">
+        <button class="btn btn--secondary" type="button" data-close>Cancelar</button>
+        <button class="btn btn--primary" id="sm-save" type="submit">Registrar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ============ MODAL: lançamento financeiro ============ -->
+  <dialog class="dialog" id="fin-dialog" aria-labelledby="fin-dialog-title">
+    <form id="fin-form" novalidate>
+      <header class="dialog__header">
+        <h2 id="fin-dialog-title">Nova receita</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+
+      <div class="dialog__body form-grid">
+        <div class="field field--full">
+          <label for="ff-description">Descrição *</label>
+          <input class="input" id="ff-description" name="description" type="text" maxlength="120" aria-describedby="ff-description-error">
+          <p class="field__error" id="ff-description-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="ff-category">Categoria *</label>
+          <input class="input" id="ff-category" name="category" type="text" list="fin-category-list" maxlength="60" aria-describedby="ff-category-error">
+          <datalist id="fin-category-list"></datalist>
+          <p class="field__error" id="ff-category-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="ff-amount">Valor (R$) *</label>
+          <input class="input" id="ff-amount" name="amount" type="text" inputmode="decimal" placeholder="150,00" aria-describedby="ff-amount-error">
+          <p class="field__error" id="ff-amount-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="ff-date">Data * <span class="muted">(vencimento, se pendente)</span></label>
+          <input class="input" id="ff-date" name="date" type="date" aria-describedby="ff-date-error">
+          <p class="field__error" id="ff-date-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="ff-paymentMethod">Forma de pagamento *</label>
+          <select class="input" id="ff-paymentMethod" name="paymentMethod" aria-describedby="ff-paymentMethod-error">
+            <option value="pix">Pix</option>
+            <option value="card">Cartão</option>
+            <option value="cash">Dinheiro</option>
+            <option value="other">Outro</option>
+          </select>
+          <p class="field__error" id="ff-paymentMethod-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="ff-status">Situação</label>
+          <select class="input" id="ff-status" name="status" aria-describedby="ff-status-error">
+            <option value="paid">Pago / recebido</option>
+            <option value="pending">Pendente</option>
+          </select>
+          <p class="field__error" id="ff-status-error" hidden></p>
+        </div>
+        <div class="field field--full">
+          <label for="ff-notes">Observação</label>
+          <textarea class="input" id="ff-notes" name="notes" maxlength="300" aria-describedby="ff-notes-error"></textarea>
+          <p class="field__error" id="ff-notes-error" hidden></p>
+        </div>
+      </div>
+
+      <footer class="dialog__footer">
+        <button class="btn btn--secondary" type="button" data-close>Cancelar</button>
+        <button class="btn btn--primary" id="fin-save" type="submit">Salvar lançamento</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ============ MODAL: requisitos da integração ============ -->
+  <dialog class="dialog" id="int-dialog" aria-labelledby="int-dialog-title">
+    <form method="dialog">
+      <header class="dialog__header">
+        <h2 id="int-dialog-title">Conectar</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+      <div class="dialog__body" id="int-dialog-body"></div>
+      <footer class="dialog__footer"><button class="btn btn--secondary" type="button" data-close>Fechar</button></footer>
+    </form>
+  </dialog>
+
+  <!-- ============ MODAL: confirmação ============ -->
+  <dialog class="dialog dialog--small" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <form method="dialog">
+      <div class="dialog__body">
+        <h2 id="confirm-title"></h2>
+        <p class="muted" id="confirm-message"></p>
+      </div>
+      <footer class="dialog__footer">
+        <button class="btn btn--secondary" value="cancel">Cancelar</button>
+        <button class="btn btn--danger" id="confirm-ok" value="confirm">Confirmar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Mensagens rápidas (toasts) -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- type="module" permite usar import/export entre os arquivos JS -->
+  <script type="module" src="../js/app.js"></script>
+</body>
+</html>

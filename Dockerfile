@@ -1,4 +1,9 @@
-FROM node:24-bookworm-slim
+FROM node:22-bookworm-slim
+
+# Ferramentas para compilar módulos nativos (better-sqlite3) caso não haja binário pré-compilado
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 make g++ \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 

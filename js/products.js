@@ -278,7 +278,7 @@ async function handleSubmit(event) {
     minStock: Number(raw.minStock),
     weight: raw.weight ? parseNumber(raw.weight) : null,
     status: raw.status,
-    image: state.image, // BACKEND NECESSÁRIO: no futuro, enviar o arquivo ao servidor e guardar só o endereço
+    image: state.image,
   };
 
   els.btnSave.disabled = true;
@@ -313,7 +313,7 @@ async function handleImageChange() {
     return;
   }
   try {
-    state.image = await resizeImageToDataURL(file); // reduz para caber no localStorage
+    state.image = await resizeImageToDataURL(file);
     renderImagePreview();
   } catch (error) {
     showToast(error.message, 'error');

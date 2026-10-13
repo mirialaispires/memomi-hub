@@ -188,15 +188,14 @@ async function saveMovement(event) {
   if (Object.keys(errors).length) return showErrors(errors);
   clearErrors();
 
-  const newStock = state.type === 'in' ? product.stock + quantity
-    : state.type === 'out' ? product.stock - quantity : quantity;
-  const movementQuantity = state.type === 'adjust' ? newStock - product.stock : quantity;
   els.save.disabled = true;
   try {
-    await storage.update('products', product.id, { stock: newStock });
-    await storage.create('stockMovements', {
-      productId: product.id, productName: product.name, type: state.type,
-      quantity: movementQuantity, reason, date: toISODate(),
+    await storage.createStockMovement({
+      productId: product.id,
+      type: state.type,
+      quantity,
+      reason,
+      date: toISODate(),
     });
     els.dialog.close();
     await loadData();

@@ -114,6 +114,8 @@ export function mapCustomers(customers) {
 
 function saleStatus(order) {
   if (order.cancelled_at || order.status === 'cancelled') return 'cancelled';
+  if (order.payment_status === 'partially_refunded') return 'partially_refunded';
+  if (order.payment_status === 'refunded') return 'refunded';
   if (order.payment_status === 'paid') return 'paid';
   if (order.payment_status === 'pending') return 'pending';
   if (order.payment_status === 'authorized') return 'processing';

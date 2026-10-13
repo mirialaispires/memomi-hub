@@ -16,4 +16,6 @@ export const SALE_STATUS = {
   pending:    { label: 'Pendente',    badge: 'badge--low' },
   cancelled:  { label: 'Cancelado',   badge: 'badge--out' },
   processing: { label: 'Processando', badge: 'badge--neutral' },
+  refunded:   { label: 'Reembolsado', badge: 'badge--out' },
+  partially_refunded: { label: 'Parcialmente reembolsado', badge: 'badge--low' },
 };

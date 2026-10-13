@@ -14,7 +14,9 @@ import { SQLiteSessionStore } from './auth/sqlite-session-store.js';
 import { SESSION_COOKIE_NAME } from './auth/require-auth.js';
 import { authRouter } from './routes/auth.js';
 import { healthRouter } from './routes/health.js';
+import { financialRouter } from './routes/financial.js';
 import { nuvemshopRouter } from './routes/nuvemshop.js';
+import { dataRouter } from './routes/data.js';
 
 const staticOptions = {
   dotfiles: 'ignore',
@@ -59,7 +61,7 @@ export function createApp() {
     },
   }));
 
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '12mb' }));
 
   app.use(session({
     name: SESSION_COOKIE_NAME,
@@ -78,6 +80,8 @@ export function createApp() {
   }));
 
   app.use('/api/auth', authRouter);
+  app.use('/api/financial', financialRouter);
+  app.use('/api/data', dataRouter);
   app.use('/api/nuvemshop', nuvemshopRouter);
   app.use('/api', healthRouter);
   app.use('/api', (req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
@@ -115,14 +119,37 @@ export function createApp() {
   app.get('/login', serveLogin);
   app.get(['/', '/html', '/html/', '/html/index.html'], serveProtectedApp);
 
-  for (const directory of ['assets', 'css', 'data', 'html', 'js']) {
-    const options = directory === 'html' ? { ...staticOptions, index: false } : staticOptions;
-    app.use(`/${directory}`, express.static(path.join(config.frontendDir, directory), options));
+ // Arquivos necessários para a interface e a tela de login
+for (const directory of ['assets', 'css', 'js']) {
+  app.use(
+    `/${directory}`,
+    express.static(path.join(config.frontendDir, directory), staticOptions)
+  );
+}
+
+// Protege todas as demais páginas HTML
+app.use('/html', (req, res, next) => {
+  if (!req.session?.userId || !getUserById(req.session.userId)) {
+    return res.redirect(303, '/login');
   }
+
+  return next();
+});
+
+app.use(
+  '/html',
+  express.static(path.join(config.frontendDir, 'html'), {
+    ...staticOptions,
+    index: false,
+  })
+);
 
   app.use((error, req, res, next) => { // eslint-disable-line no-unused-vars
     if (error.type === 'entity.parse.failed') {
       return res.status(400).json({ error: 'JSON inválido.' });
+    }
+    if (error.type === 'entity.too.large') {
+      return res.status(413).json({ error: 'O arquivo enviado excede o tamanho permitido.' });
     }
     console.error(error);
     return res.status(500).json({ error: 'Erro interno do servidor.' });

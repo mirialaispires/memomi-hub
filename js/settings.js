@@ -16,6 +16,9 @@ const els = {
   brand: document.querySelector('.brand'),
   backup: $('st-backup'),
   reset: $('st-reset'),
+  migrationPreview: $('st-migration-preview'),
+  migrationImport: $('st-migration-import'),
+  migrationFeedback: $('st-migration-feedback'),
   notifications: $('st-notify'),
   presets: $('st-presets'),
 };
@@ -30,6 +33,7 @@ const presets = [
 ];
 let settings = {};
 let logo = null;
+let migrationSnapshot = null;
 
 function applyTheme(theme = {}) {
   const primary = /^#[\da-f]{6}$/i.test(theme.primary ?? '') ? theme.primary : '';
@@ -272,7 +276,15 @@ async function downloadBackup() {
       storage.getAll('products'), storage.getAll('customers'), storage.getAll('sales'),
       storage.getAll('financialTransactions'), storage.getAll('stockMovements'),
     ]);
-    const backup = { version: 1, exportedAt: new Date().toISOString(), products, customers, sales, financialTransactions, stockMovements, settings };
+    const [accountSettings, financialSettings, legacyBrowserData] = await Promise.all([
+      storage.getSettings(), storage.getFinancialSettings(), Promise.resolve(storage.getLocalMigrationData({ includeKnownDemo: true })),
+    ]);
+    const backup = {
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      products, customers, sales, financialTransactions, stockMovements,
+      settings: accountSettings, financialSettings, legacyBrowserData,
+    };
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
@@ -281,24 +293,100 @@ async function downloadBackup() {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+    return true;
   } catch (error) {
     console.error('Erro ao gerar backup:', error);
     showToast('Não foi possível gerar o backup.', 'error');
+    return false;
+  }
+}
+
+function renderMigrationPreview(preview) {
+  const labels = {
+    products: 'Produtos',
+    customers: 'Clientes',
+    sales: 'Vendas',
+    stockMovements: 'Movimentações de estoque',
+    financialTransactions: 'Lançamentos financeiros',
+  };
+  const lines = Object.entries(labels).map(([key, label]) => {
+    const item = preview[key];
+    return `${label}: ${item.total} encontrados, ${item.importable} novos, ${item.duplicates} duplicados, ${item.invalid} inválidos.`;
+  });
+  if (preview.settings.status !== 'empty') {
+    lines.push(`Configurações: ${preview.settings.status === 'ready' ? 'serão importadas' : 'já existem e serão preservadas'}.`);
+  }
+  const excluded = Object.values(migrationSnapshot?.excludedKnownDemo ?? {}).reduce((total, count) => total + count, 0);
+  if (excluded) lines.push(`${excluded} registro(s) de demonstração conhecidos serão excluídos da importação e continuam no backup local.`);
+  els.migrationFeedback.textContent = lines.join(' ');
+}
+
+async function previewMigration() {
+  els.migrationPreview.disabled = true;
+  els.migrationImport.disabled = true;
+  els.migrationFeedback.textContent = 'Analisando os dados antigos deste navegador…';
+  try {
+    migrationSnapshot = storage.getLocalMigrationData();
+    const response = await storage.previewLocalMigration(migrationSnapshot);
+    renderMigrationPreview(response.data);
+    const total = Object.values(migrationSnapshot).reduce((count, value) => (
+      count + (Array.isArray(value) ? value.length : 0)
+    ), 0) + Object.keys(migrationSnapshot.settings).length;
+    els.migrationImport.disabled = total === 0;
+    if (total === 0) els.migrationFeedback.textContent = 'Nenhum registro antigo foi encontrado neste navegador.';
+  } catch (error) {
+    migrationSnapshot = null;
+    els.migrationFeedback.textContent = error.message;
+    showToast('Não foi possível analisar os dados antigos.', 'error');
+  } finally {
+    els.migrationPreview.disabled = false;
+  }
+}
+
+async function backupAndImport() {
+  if (!migrationSnapshot) return;
+  els.migrationImport.disabled = true;
+  try {
+    if (!await downloadBackup()) throw new Error('Faça um backup antes de importar os dados.');
+    const summary = Object.entries(migrationSnapshot)
+      .filter(([, value]) => Array.isArray(value) && value.length)
+      .map(([name, value]) => `${value.length} ${name}`)
+      .join(', ');
+    const confirmed = await confirmDialog({
+      title: 'Importar dados deste navegador',
+      message: `Um backup JSON foi baixado. Importar: ${summary || 'configurações'}. Registros duplicados ou inválidos serão ignorados; nenhum registro do servidor será sobrescrito e os dados deste navegador não serão apagados. Continuar?`,
+      confirmText: 'Importar dados',
+    });
+    if (!confirmed) return;
+    const result = await storage.importLocalMigration(migrationSnapshot);
+    const imported = Object.entries(result.data.imported)
+      .map(([name, count]) => `${count} ${name}`)
+      .join(', ');
+    els.migrationFeedback.textContent = `Importação concluída: ${imported}. Os dados antigos permanecem neste navegador.`;
+    migrationSnapshot = null;
+    els.migrationImport.disabled = true;
+    document.dispatchEvent(new CustomEvent('memomi:data-changed'));
+    showToast('Dados importados para sua conta.');
+  } catch (error) {
+    els.migrationFeedback.textContent = error.message;
+    showToast('Não foi possível importar os dados.', 'error');
+  } finally {
+    if (migrationSnapshot) els.migrationImport.disabled = false;
   }
 }
 
 async function resetData() {
   const confirmed = await confirmDialog({
-    title: 'Apagar dados deste navegador',
-    message: 'Os cadastros manuais e as configurações salvos neste navegador serão apagados. Os dados sincronizados da Nuvemshop no servidor não serão alterados. Esta ação não pode ser desfeita.',
+    title: 'Apagar dados persistidos da conta',
+    message: 'Os cadastros, lançamentos financeiros e configurações persistidos nesta conta serão apagados. Os dados sincronizados da Nuvemshop e as cópias antigas neste navegador não serão alterados. Esta ação não pode ser desfeita.',
     confirmText: 'Apagar dados',
   });
   if (!confirmed) return;
   try {
-    await storage.clearLocalData();
+    await storage.resetAccountData();
     await loadSettings();
     document.dispatchEvent(new CustomEvent('memomi:data-changed'));
-    showToast('Dados locais apagados.');
+    showToast('Dados persistidos da conta apagados. As cópias antigas do navegador foram mantidas.');
   } catch (error) {
     console.error('Erro ao apagar dados locais:', error);
     showToast(error.message, 'error');
@@ -323,6 +411,8 @@ export async function initSettings() {
   els.notifications.addEventListener('change', handleNotificationChange);
   els.backup.addEventListener('click', downloadBackup);
   els.reset.addEventListener('click', resetData);
+  els.migrationPreview.addEventListener('click', previewMigration);
+  els.migrationImport.addEventListener('click', backupAndImport);
   selectTab('perfil');
   await loadSettings();
 }

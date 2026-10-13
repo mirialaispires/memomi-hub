@@ -62,6 +62,17 @@ button { cursor: pointer; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
+.demo-banner {
+  position: sticky; top: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 10px 18px; color: #5e4526; background: linear-gradient(90deg, #f7f4c6 0%, #f9ebd5 100%);
+  border-bottom: 1px solid rgba(155, 112, 28, 0.18);
+  font-size: 12px; line-height: 1.35;
+}
+.demo-banner strong {
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+
 .skip-link {
   position: absolute; left: 12px; top: -60px; z-index: 100;
   padding: 10px 16px; background: var(--lime-300);

@@ -7,6 +7,19 @@ const submitLabel = document.getElementById('login-submit-label');
 const errorMessage = document.getElementById('login-error');
 let csrfToken = '';
 
+function activateDemoMode(message = 'Modo demonstrativo ativado. Você pode navegar pelo protótipo local.') {
+  window.__memomiDemoMode__ = true;
+  document.body.dataset.demo = 'true';
+  const banner = document.createElement('div');
+  banner.className = 'demo-banner';
+  banner.setAttribute('role', 'status');
+  banner.innerHTML = `<strong>Modo demonstrativo</strong><span>${message}</span>`;
+  const existing = document.getElementById('demo-banner');
+  if (existing) existing.remove();
+  document.body.prepend(banner);
+  banner.id = 'demo-banner';
+}
+
 function showError(message) {
   errorMessage.textContent = message;
   errorMessage.hidden = false;
@@ -34,9 +47,10 @@ async function initializeLogin() {
     submitLabel.textContent = 'Entrar';
     submitButton.disabled = false;
   } catch (error) {
-    console.error('Não foi possível inicializar o login:', error);
-    showError('Não foi possível conectar ao Memomi Hub. Tente novamente em instantes.');
-    submitLabel.textContent = 'Acesso indisponível';
+    console.warn('Login em modo demonstrativo:', error);
+    activateDemoMode('Backend indisponível no momento. Prototipo local ativado.');
+    submitLabel.textContent = 'Entrar em demo';
+    submitButton.disabled = false;
   }
 }
 
@@ -56,6 +70,11 @@ form.addEventListener('input', () => {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!form.reportValidity()) return;
+
+  if (window.__memomiDemoMode__) {
+    window.location.assign('/');
+    return;
+  }
 
   const email = emailInput.value.trim().toLowerCase();
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

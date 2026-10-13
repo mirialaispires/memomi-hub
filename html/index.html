@@ -401,7 +401,41 @@
             <div class="chart-wrap" id="fin-chart"></div>
           </section>
 
-          <p class="notice" id="fin-notice">Os lançamentos são manuais. A importação do extrato bancário (PagBank) e a ligação automática com as vendas ainda não estão disponíveis: dependem do backend.</p>
+          <section class="panel fin-analysis" aria-labelledby="fin-health-title">
+            <div class="panel__head"><h3 id="fin-health-title">Saúde financeira do negócio</h3></div>
+            <div id="fin-health"></div>
+          </section>
+
+          <section class="panel fin-analysis" aria-labelledby="fin-forecast-title">
+            <div class="panel__head"><h3 id="fin-forecast-title">Projeções financeiras <span class="muted">– estimativas</span></h3></div>
+            <div id="fin-forecast"></div>
+          </section>
+
+          <details class="panel fin-simulator">
+            <summary><strong>Simulador financeiro</strong><span class="muted"> Cenários hipotéticos; não alteram lançamentos</span></summary>
+            <p class="muted">Informe suas premissas mensais. Valores não preenchidos não são presumidos.</p>
+            <div class="fin-simulator__fields">
+              <div class="field"><label for="fin-sim-revenue">Receita mensal esperada (R$)</label><input class="input" id="fin-sim-revenue" type="number" min="0" step="0.01" inputmode="decimal"></div>
+              <div class="field"><label for="fin-sim-fixed">Despesas fixas mensais (R$)</label><input class="input" id="fin-sim-fixed" type="number" min="0" step="0.01" inputmode="decimal"></div>
+              <div class="field"><label for="fin-sim-variable">Custo variável (%)</label><input class="input" id="fin-sim-variable" type="number" min="0" max="100" step="0.1" inputmode="decimal"></div>
+              <div class="field"><label for="fin-sim-fees">Taxas de pagamento (%)</label><input class="input" id="fin-sim-fees" type="number" min="0" max="100" step="0.1" inputmode="decimal"></div>
+              <div class="field"><label for="fin-sim-tax">Impostos estimados (%)</label><input class="input" id="fin-sim-tax" type="number" min="0" max="100" step="0.1" inputmode="decimal"></div>
+              <div class="field"><label for="fin-sim-growth">Crescimento esperado (%)</label><input class="input" id="fin-sim-growth" type="number" min="0" max="1000" step="0.1" inputmode="decimal"></div>
+              <div class="field"><label for="fin-sim-decline">Queda esperada (%)</label><input class="input" id="fin-sim-decline" type="number" min="0" max="100" step="0.1" inputmode="decimal"></div>
+            </div>
+            <div id="fin-simulation" aria-live="polite"></div>
+          </details>
+
+          <p class="notice" id="fin-notice">Lançamentos manuais são armazenados no servidor e permanecem separados das vendas. Pedidos pendentes, cancelados ou não confirmados como pagos não entram na receita realizada.</p>
+          <section class="panel fin-cash">
+            <div class="panel__head"><h3>Saldo disponível informado</h3></div>
+            <form id="fin-cash-form" class="fin-cash__form">
+              <label for="fin-cash-balance">Saldo atual em caixa e contas (R$)</label>
+              <input class="input" id="fin-cash-balance" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Não informado">
+              <button class="btn btn--secondary" type="submit">Salvar saldo</button>
+            </form>
+            <p class="muted">Informe manualmente o saldo agregado. Não há conexão bancária; capital de giro continuará indisponível sem dados de ativos e passivos.</p>
+          </section>
 
           <div class="page-toolbar">
             <div class="page-toolbar__filters">
@@ -648,11 +682,17 @@
             </ul>
             <div class="settings-actions"><button class="btn btn--secondary" type="button" disabled>Alterar senha</button></div>
 
-            <h3 style="margin-top: 28px">Dados deste navegador</h3>
-            <p class="muted">Hoje os dados ficam só neste navegador. Faça um backup de vez em quando: o arquivo contém dados do seu negócio, então guarde em local seguro.</p>
+            <h3 style="margin-top: 28px">Dados e migração</h3>
+            <p class="muted">Produtos, clientes, vendas, estoque e finanças ficam vinculados à sua conta no servidor. Dados antigos deste navegador só são importados após prévia, backup e confirmação; a cópia local não será apagada.</p>
+            <div class="settings-actions">
+              <button class="btn btn--secondary" id="st-migration-preview" type="button">Analisar dados antigos</button>
+              <button class="btn btn--primary" id="st-migration-import" type="button" disabled>Baixar backup e importar</button>
+            </div>
+            <div id="st-migration-feedback" class="muted" role="status" aria-live="polite"></div>
+            <p class="muted">O backup contém dados do negócio; guarde o arquivo em local seguro.</p>
             <div class="settings-actions">
               <button class="btn btn--primary" id="st-backup" type="button">Baixar backup (JSON)</button>
-              <button class="btn btn--danger" id="st-reset" type="button">Apagar dados deste navegador</button>
+              <button class="btn btn--danger" id="st-reset" type="button">Apagar dados persistidos da conta</button>
             </div>
           </section>
         </section>
@@ -945,6 +985,30 @@
             <option value="pending">Pendente</option>
           </select>
           <p class="field__error" id="ff-status-error" hidden></p>
+        </div>
+        <div class="field" id="ff-cost-behavior-wrap">
+          <label for="ff-costBehavior">Comportamento do custo</label>
+          <select class="input" id="ff-costBehavior" name="costBehavior">
+            <option value="unknown">Não classificado</option>
+            <option value="fixed">Fixo</option>
+            <option value="variable">Variável</option>
+          </select>
+        </div>
+        <div class="field field--full" id="ff-recurring-wrap">
+          <label><input id="ff-recurring" name="recurring" type="checkbox"> Despesa recorrente (não gera lançamentos automaticamente)</label>
+          <select class="input" id="ff-recurrenceFrequency" name="recurrenceFrequency" aria-label="Periodicidade da despesa recorrente">
+            <option value="monthly">Mensal</option>
+            <option value="weekly">Semanal</option>
+            <option value="quarterly">Trimestral</option>
+            <option value="yearly">Anual</option>
+          </select>
+        </div>
+        <div class="field field--full" id="ff-linked-order-wrap">
+          <label for="ff-linkedOrderId">Vincular a pedido existente (opcional)</label>
+          <select class="input" id="ff-linkedOrderId" name="linkedOrderId">
+            <option value="">Sem vínculo</option>
+          </select>
+          <span class="muted">Vincular não altera a venda; evita somar duas vezes uma receita já recebida.</span>
         </div>
         <div class="field field--full">
           <label for="ff-notes">Observação</label>

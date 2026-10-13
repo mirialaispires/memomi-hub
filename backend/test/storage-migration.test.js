@@ -17,7 +17,7 @@ globalThis.document = { addEventListener() {} };
 
 const storage = await import('../../js/storage.js');
 
-test('legacy demo records are removed without deleting user records or seeding new examples', async () => {
+test('initialization preserves browser data and explicit migration excludes known demo records', async () => {
   values.set('memomi:seeded', 'true');
   values.set('memomi:products', JSON.stringify([
     { id: 'prod_001', name: 'Demo product' },
@@ -34,17 +34,18 @@ test('legacy demo records are removed without deleting user records or seeding n
   await storage.initStorage();
 
   assert.deepEqual(JSON.parse(values.get('memomi:products')), [
+    { id: 'prod_001', name: 'Demo product' },
     { id: 'prod_custom', name: 'My product' },
   ]);
-  assert.deepEqual(JSON.parse(values.get('memomi:customers')), []);
-  assert.deepEqual(JSON.parse(values.get('memomi:sales')), []);
-  assert.deepEqual(JSON.parse(values.get('memomi:financialTransactions')), []);
-  assert.equal(JSON.parse(values.get('memomi:settings')).businessName, undefined);
-  assert.deepEqual(JSON.parse(values.get('memomi:settings')).productCategories, []);
-  assert.equal(values.has('memomi:seeded'), false);
+  assert.equal(JSON.parse(values.get('memomi:customers')).length, 1);
+  assert.equal(JSON.parse(values.get('memomi:sales')).length, 1);
+  assert.equal(JSON.parse(values.get('memomi:financialTransactions')).length, 1);
+  assert.equal(JSON.parse(values.get('memomi:settings')).businessName, 'Minha Loja');
+  assert.deepEqual(JSON.parse(values.get('memomi:settings')).productCategories, ['Papelaria', 'Casa', 'Acessórios']);
+  assert.equal(values.has('memomi:seeded'), true);
 
-  values.clear();
-  await storage.initStorage();
-  assert.equal(values.has('memomi:products'), false);
-  assert.equal(values.has('memomi:seeded'), false);
+  const migration = storage.getLocalMigrationData();
+  assert.deepEqual(migration.products, [{ id: 'prod_custom', name: 'My product' }]);
+  assert.deepEqual(migration.customers, []);
+  assert.deepEqual(JSON.parse(values.get('memomi:products'))[0], { id: 'prod_001', name: 'Demo product' });
 });

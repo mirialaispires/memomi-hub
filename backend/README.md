@@ -1,8 +1,8 @@
 # Backend — Memomi Hub
 
-Servidor Node.js + Express. Serve o frontend existente, disponibiliza a API de
-autenticação e a integração server-side com a Nuvemshop, e aplica cabeçalhos
-de segurança com Helmet.
+Servidor Node.js + Express. Serve o frontend existente, disponibiliza APIs
+autenticadas de gestão financeira e a integração server-side com a Nuvemshop,
+e aplica cabeçalhos de segurança com Helmet.
 
 ## Requisitos
 
@@ -180,10 +180,123 @@ Referências oficiais: [introdução, autenticação, paginação e limites](htt
 - Crie as contas administrativas pelo comando `npm run create-admin`, em um
   terminal interativo. O comando permite mais de uma conta e não oferece
   cadastro público nem recuperação de senha.
-- Produtos, vendas e os demais dados de negócio ainda são armazenados no
-  `localStorage` do navegador, conforme a arquitetura atual. A autenticação
-  protege o acesso à aplicação, mas não converte esse CRUD local em dados
-  privados no servidor nem sincroniza os dados entre usuários/dispositivos.
+- Produtos, clientes, vendas, estoque e configurações são armazenados no
+  SQLite, vinculados à conta autenticada. A Nuvemshop permanece em tabelas
+  separadas, somente leitura para o CRUD local.
+
+## Dados operacionais e migração do navegador
+
+Produtos, clientes, vendas, movimentações de estoque, configurações da conta,
+lançamentos financeiros e saldo de caixa são persistidos no SQLite do backend
+e isolados pelo usuário autenticado. O navegador não é mais a fonte dos dados
+operacionais. Criar/cancelar/excluir uma venda ajusta estoque e registra os
+movimentos como uma única operação SQLite. Lançamentos financeiros continuam
+separados e não alteram estoque nem vendas. As tabelas `nuvemshop_*` e variantes
+continuam isoladas e somente a sincronização Nuvemshop as modifica.
+
+Todas as rotas abaixo exigem sessão. Operações de escrita exigem
+`X-CSRF-Token` obtido em `GET /api/auth/csrf`.
+
+- `GET /api/data/products`, `/customers`, `/sales` e `/stockMovements` — leitura
+  das coleções manuais da conta.
+- `POST`, `PATCH` e `DELETE /api/data/products` e `/api/data/customers` — CRUD
+  de produtos/clientes.
+- `POST /api/data/sales` — cria venda local e baixa o estoque atomicamente.
+  `POST /api/data/sales/:id/cancel` devolve o estoque; `DELETE
+  /api/data/sales/:id` só exclui venda pendente e também devolve o estoque;
+  `POST /api/data/sales/:id/pay` marca como paga sem nova baixa.
+- `POST /api/data/stock-movements` — aplica entrada, saída ou ajuste e grava o
+  histórico na mesma transação.
+- `GET` e `PUT /api/data/settings` — configurações da conta, categorias e
+  pedidos Nuvemshop ocultos nesta interface.
+- `GET /api/financial/analysis?period=AAAA-MM` — calcula no servidor usando
+  SQLite local e pedidos Nuvemshop sincronizados disponíveis.
+
+### Importar dados legados do navegador
+
+1. Entre no Memomi Hub pelo backend e abra **Configurações → Segurança**.
+2. Selecione **Analisar dados antigos**. A prévia informa registros novos,
+   duplicados e inválidos; não grava nada.
+3. Selecione **Baixar backup e importar**. O navegador baixa um JSON com os
+   dados persistidos e a cópia legada local. Depois confirme explicitamente.
+4. O backend revalida cada registro. IDs, SKU/e-mails/números de pedido
+   repetidos, vínculos financeiros duplicados e entradas inválidas são
+   ignorados, nunca sobrescritos. Registros com IDs/origem Nuvemshop não são
+   importados. Movimentos históricos são importados apenas como histórico, sem
+   alterar novamente o estoque. Registros de demonstração legados reconhecidos
+   pelo aplicativo não são importados como dados reais e permanecem no arquivo
+   de backup.
+
+A cópia antiga do `localStorage` não é apagada após a importação. Mantenha-a
+como arquivo de segurança ou remova-a manualmente somente depois de conferir o
+backup e os dados importados. Se a importação for interrompida, repita a
+prévia: o backend reconhece os registros aceitos como duplicados. As tabelas
+`operational_records`, `account_settings` e `data_migrations` são criadas
+aditivamente; nenhuma tabela ou registro Nuvemshop é alterado.
+
+Depois da migração, `localStorage` permanece apenas como cópia legada para
+backup/migração explícita. Telas e cálculos não leem registros operacionais
+dele; novos dados ficam acessíveis entre navegadores e dispositivos pela conta
+autenticada.
+
+## Gestão financeira
+
+Os lançamentos financeiros manuais são armazenados em SQLite, isolados por
+usuário autenticado. Lançamentos antigos só são importados pelo fluxo explícito
+de prévia, backup e confirmação descrito acima. Valores monetários são
+persistidos em centavos inteiros. Alterações exigem sessão válida e token CSRF.
+
+Rotas disponíveis:
+
+- `GET /api/financial/transactions` — lista os lançamentos do usuário.
+- `POST /api/financial/transactions` — cria receita ou despesa manual.
+- `POST /api/financial/transactions/import` — endpoint de importação idempotente
+  de até 500 registros; a interface usa o fluxo explícito em `/api/data/migration`.
+- `GET /api/financial/analysis?period=AAAA-MM` — análise calculada com dados do
+  servidor, incluindo vendas locais e pedidos Nuvemshop sincronizados.
+- `PATCH /api/financial/transactions/:id` e
+  `DELETE /api/financial/transactions/:id` — atualiza/remove somente registros
+  pertencentes ao usuário autenticado.
+- `GET /api/financial/settings` e
+  `PUT /api/financial/settings/cash-balance` — consulta/informa saldo atual
+  agregado. O saldo é uma declaração manual; não há conexão bancária.
+
+Receitas manuais e vendas são apresentadas como fontes distintas. Apenas vendas
+com estado explicitamente `paid` contam como receita de pedidos. O vínculo
+opcional de uma receita manual a um pedido impede a soma duplicada quando esse
+pedido já está pago; cada pedido pode ter no máximo uma receita manual
+vinculada. O cadastro de despesas recorrentes registra a periodicidade, mas não
+cria lançamentos futuros automaticamente. Lançamentos financeiros não criam
+vendas, não alteram estoque e não escrevem nas tabelas Nuvemshop.
+
+Fórmulas e limitações:
+
+- Fluxo realizado: pedidos pagos mais receitas manuais pagas não duplicadas;
+  saídas realizadas são despesas manuais pagas. Itens pendentes aparecem
+  separadamente e não entram nos totais realizados. Pedidos cancelados,
+  reembolsados ou parcialmente reembolsados não entram na receita paga; como a
+  integração não apura o valor líquido de reembolsos parciais, exclui esses
+  pedidos da métrica em vez de estimar um valor.
+- Resultado operacional exibido é receita realizada menos despesas manuais
+  registradas; é parcial, não lucro líquido, porque o projeto não registra
+  custos de mercadoria vendidos, impostos e taxas de forma estruturada.
+- Lucro e margem bruta ficam indisponíveis sem custo unitário dos produtos.
+- Margem de contribuição requer receitas e despesas classificadas como fixas
+  ou variáveis. Ponto de equilíbrio usa média de despesas fixas dos três últimos
+  meses completos e a margem de contribuição observada nesse histórico.
+- Crescimento compara os dois últimos meses completos. Saúde financeira e
+  projeções exigem receita e despesas registradas nos três últimos meses
+  completos; a análise alerta que dados omitidos não são presumidos.
+- Cenários otimista e pessimista usam, respectivamente, o melhor e o pior
+  resultado mensal observado nesse histórico; o cenário base usa a média
+  simples. Projeções multiplicam esses valores pelos horizontes de 1, 3 ou 6
+  meses. Despesas recorrentes informadas funcionam como piso projetado.
+- Caixa projetado só é mostrado após informar manualmente o saldo disponível.
+  Capital de giro permanece indisponível porque ativos circulantes e passivos
+  de curto prazo não são armazenados. Fluxo projetado não é lucro contábil.
+- O simulador usa somente premissas digitadas ou valores históricos classificados
+  para custo variável/despesa fixa. Calcula em memória, não altera dados reais e
+  não é uma previsão garantida.
 
 ## Segurança
 
@@ -191,5 +304,6 @@ Referências oficiais: [introdução, autenticação, paginação e limites](htt
   enviado ao GitHub.
 - O arquivo `.env.example` contém apenas valores de desenvolvimento.
 - `node_modules/` e arquivos de banco de dados locais são ignorados pelo Git.
-- Execute `npm test` em `backend/` para testar as rotas de autenticação, a
-  persistência da sessão e os casos simulados da integração Nuvemshop.
+- Execute `npm test` em `backend/` para testar autenticação e sessões, APIs
+  financeiras e operacionais (migração explícita, isolamento, atomicidade,
+  fórmulas e imutabilidade do inventário) e a integração Nuvemshop.

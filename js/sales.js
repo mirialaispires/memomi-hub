@@ -72,12 +72,6 @@ function nextOrderNumber(sales) {
   return `PED-${String(highest + 1).padStart(4, '0')}`;
 }
 
-function recordMovement(product, type, quantity, reason) {
-  return storage.create('stockMovements', {
-    productId: product.id, productName: product.name, type, quantity, reason, date: toISODate(),
-  });
-}
-
 /* ---------- Lista (histórico) ---------- */
 
 function getVisibleSales() {
@@ -305,14 +299,7 @@ async function handleSubmit(event) {
 
   els.btnSave.disabled = true;
   try {
-    // BACKEND NECESSÁRIO: no banco de dados, os passos abaixo devem ocorrer numa
-    // transação única (ou tudo é salvo, ou nada). Aqui, no localStorage, são passos separados.
-    for (const item of items) {
-      const product = productOf(item);
-      await storage.update('products', item.productId, { stock: product.stock - item.quantity });
-      await recordMovement(product, 'out', item.quantity, `Venda ${number}`);
-    }
-    await storage.create('sales', {
+    await storage.createSale({
       number, customerId: raw.customerId || null, date: toISODate(), items,
       subtotal, discount, total: round2(subtotal - discount),
       paymentMethod: raw.paymentMethod, status: raw.status,
@@ -387,14 +374,7 @@ async function cancelSale() {
   if (!confirmed) return;
 
   try {
-    // BACKEND NECESSÁRIO: também deve ser uma transação no banco de dados.
-    for (const item of sale.items) {
-      const product = await storage.getById('products', item.productId);
-      if (!product) continue; // produto foi excluído: não há estoque para devolver
-      await storage.update('products', product.id, { stock: product.stock + item.quantity });
-      await recordMovement(product, 'in', item.quantity, `Cancelamento ${sale.number}`);
-    }
-    await storage.update('sales', sale.id, { status: 'cancelled' });
+    await storage.cancelSale(sale.id);
 
     els.detailDialog.close();
     await loadData();
@@ -423,12 +403,6 @@ async function removePendingSale() {
     if (imported) {
       await storage.dismissImportedPendingSale(sale.id);
     } else {
-      for (const item of sale.items) {
-        const product = await storage.getById('products', item.productId);
-        if (!product) continue;
-        await storage.update('products', product.id, { stock: product.stock + item.quantity });
-        await recordMovement(product, 'in', item.quantity, `Exclusão da venda ${sale.number}`);
-      }
       await storage.remove('sales', sale.id);
     }
 

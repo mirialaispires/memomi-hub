@@ -1,17 +1,9 @@
 /* ==========================================================
    storage.js — camada de persistência
-   REGRA DO PROJETO: só este arquivo pode usar localStorage.
-   Os outros módulos chamam as funções daqui (getAll, create...).
-
-   Todas as funções são "async" (devolvem Promise) de propósito:
-   assim, quando o backend existir, basta trocar o INTERIOR das
-   funções por chamadas à API (fetch) e o resto do sistema não muda.
-
-   BACKEND NECESSÁRIO: localStorage é só uma simulação de banco.
-   Os dados ficam apenas neste navegador e podem ser apagados.
+   localStorage is read only by the explicit legacy migration and backup flow.
+   Operational records are stored in the authenticated SQLite API.
    ========================================================== */
 
-import { generateId } from './utils.js';
 import { getImportedRecords, invalidateImportedRecords } from './nuvemshop-data.js';
 
 const KEY_PREFIX = 'memomi:';
@@ -35,23 +27,13 @@ const LEGACY_DEMO_IDS = {
 
 /* ---------- Funções internas (não exportadas) ---------- */
 
-function readKey(key, fallback) {
+function readLegacyKey(key, fallback) {
+  const raw = localStorage.getItem(KEY_PREFIX + key);
+  if (raw === null) return fallback;
   try {
-    const raw = localStorage.getItem(KEY_PREFIX + key);
-    return raw === null ? fallback : JSON.parse(raw);
-  } catch (error) {
-    console.error(`Erro ao ler "${key}":`, error);
-    return fallback;
-  }
-}
-
-function writeKey(key, value) {
-  try {
-    localStorage.setItem(KEY_PREFIX + key, JSON.stringify(value));
-  } catch (error) {
-    // Acontece, por exemplo, quando o limite (~5 MB) é ultrapassado (fotos grandes).
-    console.error(`Erro ao salvar "${key}":`, error);
-    throw new Error('Não foi possível salvar os dados neste navegador.');
+    return JSON.parse(raw);
+  } catch {
+    throw new Error(`Os dados antigos de "${key}" estão inválidos; nenhum dado foi importado.`);
   }
 }
 
@@ -61,41 +43,71 @@ function assertCollection(name) {
   }
 }
 
+async function apiRequest(path, options = {}) {
+  const headers = { Accept: 'application/json', ...options.headers };
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (options.method && options.method !== 'GET') {
+    const csrfResponse = await fetch('/api/auth/csrf', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    if (!csrfResponse.ok) throw new Error('Sua sessão expirou. Entre novamente para acessar os dados.');
+    const csrf = await csrfResponse.json();
+    if (typeof csrf.csrfToken !== 'string' || !csrf.csrfToken) {
+      throw new Error('Não foi possível validar a solicitação.');
+    }
+    headers['X-CSRF-Token'] = csrf.csrfToken;
+  }
+
+  const response = await fetch(path, { ...options, headers, cache: 'no-store' });
+  if (response.status === 204) return null;
+  const result = await response.json().catch(() => null);
+  if (!response.ok) {
+    if (response.status === 401) throw new Error('Sua sessão expirou. Entre novamente para acessar os dados.');
+    throw new Error(result?.error ?? 'Não foi possível acessar os dados.');
+  }
+  return result;
+}
+
+async function getFinancialTransactions() {
+  const result = await apiRequest('/api/financial/transactions');
+  if (!Array.isArray(result?.data)) throw new Error('O servidor retornou lançamentos financeiros inválidos.');
+  return result.data;
+}
+
+export async function getFinancialSettings() {
+  const result = await apiRequest('/api/financial/settings');
+  if (!result?.data || typeof result.data !== 'object') {
+    throw new Error('O servidor retornou configurações financeiras inválidas.');
+  }
+  return result.data;
+}
+
+export async function saveFinancialCashBalance(cashBalance) {
+  const result = await apiRequest('/api/financial/settings/cash-balance', {
+    method: 'PUT',
+    body: JSON.stringify({ cashBalance }),
+  });
+  if (!result?.data || typeof result.data !== 'object') {
+    throw new Error('O servidor não confirmou o saldo disponível.');
+  }
+  return result.data;
+}
+
+export async function getFinancialAnalysis(period = '') {
+  const suffix = period ? `?period=${encodeURIComponent(period)}` : '';
+  const result = await apiRequest(`/api/financial/analysis${suffix}`);
+  if (!result?.data || typeof result.data !== 'object') {
+    throw new Error('O servidor retornou uma análise financeira inválida.');
+  }
+  return result.data;
+}
+
 /* ---------- Inicialização ---------- */
 
 export async function initStorage() {
-  const wasSeeded = readKey('seeded', false) === true;
-  for (const [collection, ids] of Object.entries(LEGACY_DEMO_IDS)) {
-    const records = readKey(collection, []);
-    if (!Array.isArray(records)) continue;
-    const cleaned = records.filter((record) => !ids.has(record?.id));
-    if (cleaned.length !== records.length) writeKey(collection, cleaned);
-  }
-
-  if (wasSeeded) {
-    const settings = readKey('settings', {});
-    if (settings.businessName === 'Minha Loja') delete settings.businessName;
-    if (JSON.stringify(settings.productCategories) === JSON.stringify(['Papelaria', 'Casa', 'Acessórios'])) {
-      settings.productCategories = [];
-    }
-    if (JSON.stringify(settings.financialCategories) === JSON.stringify({
-      income: ['Vendas', 'Outras receitas'],
-      expense: ['Fornecedores', 'Aluguel', 'Marketing', 'Embalagens', 'Taxas', 'Outras despesas'],
-    })) {
-      settings.financialCategories = { income: [], expense: [] };
-    }
-    writeKey('settings', settings);
-  }
-  localStorage.removeItem(KEY_PREFIX + 'seeded');
+  // Legacy browser data is kept intact until the user reviews and confirms migration.
 }
 
-export async function clearLocalData() {
-  for (const collection of Object.keys(COLLECTIONS)) {
-    localStorage.removeItem(KEY_PREFIX + collection);
-  }
-  localStorage.removeItem(KEY_PREFIX + DISMISSED_IMPORTED_SALES_KEY);
-  localStorage.removeItem(KEY_PREFIX + 'settings');
-  localStorage.removeItem(KEY_PREFIX + 'seeded');
+export async function resetAccountData() {
+  await apiRequest('/api/data/reset', { method: 'POST', body: JSON.stringify({ confirm: true }) });
 }
 
 /* ---------- Registros (produtos, clientes, vendas...) ---------- */
@@ -103,9 +115,12 @@ export async function clearLocalData() {
 // Lista todos os registros. Ex.: await getAll('products')
 export async function getAll(collection) {
   assertCollection(collection);
-  const localRecords = readKey(collection, []);
+  if (collection === 'financialTransactions') return getFinancialTransactions();
+  const result = await apiRequest(`/api/data/${collection}`);
+  if (!Array.isArray(result?.data)) throw new Error('O servidor retornou uma lista inválida.');
+  const localRecords = result.data;
   const dismissedIds = collection === 'sales'
-    ? new Set(readKey(DISMISSED_IMPORTED_SALES_KEY, []))
+    ? new Set((await getSettings()).dismissedImportedSales ?? [])
     : new Set();
   const importedRecords = (await getImportedRecords(collection))
     .filter((record) => !dismissedIds.has(record.id));
@@ -123,36 +138,84 @@ export async function getById(collection, id) {
 
 // Cria um registro novo (o id e a data de criação são gerados aqui).
 export async function create(collection, data) {
-  const items = await getAll(collection);
-  const item = {
-    ...data,
-    id: data.id ?? generateId(COLLECTIONS[collection]),
-    createdAt: new Date().toISOString(),
-  };
-  writeKey(collection, [...items, item]);
-  return item;
+  assertCollection(collection);
+  if (collection === 'financialTransactions') {
+    const result = await apiRequest('/api/financial/transactions', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    if (!result?.data) throw new Error('O servidor não retornou o lançamento financeiro salvo.');
+    return result.data;
+  }
+  if (collection === 'sales') return createSale(data);
+  if (collection === 'stockMovements') throw new Error('Use a movimentação de estoque para manter o saldo consistente.');
+  const result = await apiRequest(`/api/data/${collection}`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+  if (!result?.data) throw new Error('O servidor não retornou o registro salvo.');
+  return result.data;
 }
 
 // Atualiza apenas os campos informados.
 export async function update(collection, id, changes) {
-  const items = await getAll(collection);
-  const index = items.findIndex((item) => item.id === id);
-  if (index === -1) {
-    throw new Error(`Registro não encontrado: ${id}`);
+  assertCollection(collection);
+  if (collection === 'financialTransactions') {
+    const current = (await getAll(collection)).find((item) => item.id === id);
+    if (!current) throw new Error(`Registro não encontrado: ${id}`);
+    const result = await apiRequest(`/api/financial/transactions/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ ...current, ...changes, id }),
+    });
+    if (!result?.data) throw new Error('O servidor não retornou o lançamento financeiro atualizado.');
+    return result.data;
   }
-  const updated = { ...items[index], ...changes, id, updatedAt: new Date().toISOString() };
-  items[index] = updated;
-  writeKey(collection, items);
-  return updated;
+  const path = collection === 'sales' && changes.status === 'paid'
+    ? `/api/data/sales/${encodeURIComponent(id)}/pay`
+    : `/api/data/${collection}/${encodeURIComponent(id)}`;
+  const result = await apiRequest(path, {
+    method: collection === 'sales' && changes.status === 'paid' ? 'POST' : 'PATCH',
+    body: JSON.stringify(collection === 'sales' ? changes : { ...changes }),
+  });
+  if (!result?.data) throw new Error('O servidor não retornou o registro atualizado.');
+  return result.data;
 }
 
 // Remove um registro. Devolve true se removeu, false se não achou.
 export async function remove(collection, id) {
-  const items = await getAll(collection);
-  const remaining = items.filter((item) => item.id !== id);
-  if (remaining.length === items.length) return false;
-  writeKey(collection, remaining);
-  return true;
+  assertCollection(collection);
+  if (collection === 'financialTransactions') {
+    const response = await apiRequest(`/api/financial/transactions/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    return response === null;
+  }
+  const response = await apiRequest(`/api/data/${collection}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  return response === null;
+}
+
+export async function createSale(data) {
+  const result = await apiRequest('/api/data/sales', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+  if (!result?.data) throw new Error('O servidor não retornou a venda salva.');
+  return result.data;
+}
+
+export async function cancelSale(id) {
+  const result = await apiRequest(`/api/data/sales/${encodeURIComponent(id)}/cancel`, { method: 'POST' });
+  if (!result?.data) throw new Error('O servidor não retornou a venda atualizada.');
+  return result.data;
+}
+
+export async function createStockMovement(data) {
+  const result = await apiRequest('/api/data/stock-movements', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+  if (!result?.data) throw new Error('O servidor não retornou a movimentação salva.');
+  return result.data;
 }
 
 export async function dismissImportedPendingSale(id) {
@@ -161,22 +224,57 @@ export async function dismissImportedPendingSale(id) {
     throw new Error('Somente vendas pendentes importadas da Nuvemshop podem ser removidas desta lista.');
   }
 
-  const dismissedIds = new Set(readKey(DISMISSED_IMPORTED_SALES_KEY, []));
+  const dismissedIds = new Set((await getSettings()).dismissedImportedSales ?? []);
   dismissedIds.add(id);
-  writeKey(DISMISSED_IMPORTED_SALES_KEY, [...dismissedIds]);
+  await saveSettings({ dismissedImportedSales: [...dismissedIds] });
 }
 
 /* ---------- Configurações (um único registro) ---------- */
 
 export async function getSettings() {
-  return readKey('settings', {});
+  const result = await apiRequest('/api/data/settings');
+  if (!result?.data || typeof result.data !== 'object') throw new Error('O servidor retornou configurações inválidas.');
+  return result.data;
 }
 
 // Atualiza só os campos informados. Ex.: saveSettings({ businessName: 'Loja da Ana' })
 export async function saveSettings(changes) {
-  const merged = { ...(await getSettings()), ...changes };
-  writeKey('settings', merged);
-  return merged;
+  const result = await apiRequest('/api/data/settings', {
+    method: 'PUT',
+    body: JSON.stringify(changes),
+  });
+  if (!result?.data || typeof result.data !== 'object') throw new Error('O servidor não confirmou as configurações.');
+  return result.data;
+}
+
+export function getLocalMigrationData({ includeKnownDemo = false } = {}) {
+  const collections = {};
+  const excludedKnownDemo = {};
+  for (const collection of Object.keys(COLLECTIONS)) {
+    const records = readLegacyKey(collection, []);
+    if (!Array.isArray(records)) throw new Error(`Os dados locais de ${collection} estão inválidos.`);
+    const demoIds = LEGACY_DEMO_IDS[collection];
+    const excluded = includeKnownDemo ? [] : records.filter((record) => demoIds?.has(record?.id));
+    if (excluded.length) excludedKnownDemo[collection] = excluded.length;
+    collections[collection] = includeKnownDemo ? records : records.filter((record) => !demoIds?.has(record?.id));
+  }
+  const settings = readLegacyKey('settings', {});
+  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
+    throw new Error('As configurações locais estão inválidas.');
+  }
+  const dismissedImportedSales = readLegacyKey(DISMISSED_IMPORTED_SALES_KEY, []);
+  if (Array.isArray(dismissedImportedSales) && dismissedImportedSales.length) {
+    settings.dismissedImportedSales = dismissedImportedSales;
+  }
+  return { ...collections, settings, excludedKnownDemo };
+}
+
+export async function previewLocalMigration(data) {
+  return apiRequest('/api/data/migration/preview', { method: 'POST', body: JSON.stringify(data) });
+}
+
+export async function importLocalMigration(data) {
+  return apiRequest('/api/data/migration/import', { method: 'POST', body: JSON.stringify(data) });
 }
 
 document.addEventListener('memomi:data-changed', invalidateImportedRecords);

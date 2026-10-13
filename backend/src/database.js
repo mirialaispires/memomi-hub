@@ -87,6 +87,67 @@ database.exec(`
 
   CREATE INDEX IF NOT EXISTS nuvemshop_sync_runs_store_idx
     ON nuvemshop_sync_runs(store_id, started_at DESC);
+
+  CREATE TABLE IF NOT EXISTS financial_transactions (
+    id TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    type TEXT NOT NULL CHECK (type IN ('income', 'expense')),
+    amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+    date TEXT NOT NULL,
+    description TEXT NOT NULL,
+    category TEXT NOT NULL,
+    payment_method TEXT NOT NULL CHECK (payment_method IN ('pix', 'card', 'cash', 'other')),
+    status TEXT NOT NULL CHECK (status IN ('paid', 'pending')),
+    notes TEXT NOT NULL DEFAULT '',
+    cost_behavior TEXT NOT NULL DEFAULT 'unknown' CHECK (cost_behavior IN ('fixed', 'variable', 'unknown')),
+    recurring INTEGER NOT NULL DEFAULT 0 CHECK (recurring IN (0, 1)),
+    recurrence_frequency TEXT CHECK (recurrence_frequency IN ('weekly', 'monthly', 'quarterly', 'yearly')),
+    linked_order_id TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, id),
+    CHECK (type = 'expense' OR (cost_behavior = 'unknown' AND recurring = 0 AND recurrence_frequency IS NULL)),
+    CHECK (recurring = 1 OR recurrence_frequency IS NULL)
+  );
+
+  CREATE INDEX IF NOT EXISTS financial_transactions_user_date_idx
+    ON financial_transactions(user_id, date DESC);
+  CREATE UNIQUE INDEX IF NOT EXISTS financial_transactions_linked_order_idx
+    ON financial_transactions(user_id, linked_order_id)
+    WHERE linked_order_id IS NOT NULL;
+
+  CREATE TABLE IF NOT EXISTS financial_settings (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    cash_balance_cents INTEGER CHECK (cash_balance_cents IS NULL OR cash_balance_cents >= 0),
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS operational_records (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    collection TEXT NOT NULL CHECK (collection IN ('products', 'customers', 'sales', 'stockMovements')),
+    record_id TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT 'local' CHECK (source = 'local'),
+    payload TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, collection, record_id)
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_operational_records_user_collection
+    ON operational_records(user_id, collection);
+
+  CREATE TABLE IF NOT EXISTS account_settings (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    payload TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS data_migrations (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    imported_at TEXT NOT NULL,
+    result TEXT NOT NULL
+  );
 `);
 database.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(Date.now());
 

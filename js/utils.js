@@ -58,7 +58,7 @@ export function toISODate(date = new Date()) {
 /* ---------- Identificadores ---------- */
 
 // generateId('prod') → "prod_lq3x8k2m9ab"
-// BACKEND NECESSÁRIO: quando existir banco de dados, o próprio banco vai gerar os IDs.
+// The backend generates persistent IDs; this helper remains for browser-only UI state.
 export function generateId(prefix = 'id') {
   const random = Math.random().toString(36).slice(2, 7);
   return `${prefix}_${Date.now().toString(36)}${random}`;
@@ -100,8 +100,7 @@ export function debounce(callback, delay = 300) {
 /* ---------- Imagens ---------- */
 
 // Lê uma imagem escolhida pelo usuário e devolve uma versão reduzida (texto "data URL").
-// Reduzir é necessário porque o localStorage guarda só ~5 MB.
-// BACKEND NECESSÁRIO: no futuro a imagem será enviada ao servidor.
+// Keep image payloads small for API requests and persistent SQLite records.
 export function resizeImageToDataURL(file, maxSize = 600, quality = 0.8) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

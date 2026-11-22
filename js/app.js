@@ -85,6 +85,7 @@ async function startApp() {
   await start('./financial.js', 'initFinancial');
   await start('./reports.js', 'initReports');
   await start('./integrations.js', 'initIntegrations');
+  await start('./assistant.js', 'initAssistant');
   await start('./dashboard.js', 'initDashboard');
 
   if (failures.length > 0) showBootError(failures);

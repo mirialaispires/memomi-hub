@@ -15,6 +15,7 @@ const PAGES = {
   vendas:        { title: () => 'Vendas',        description: 'Registre e acompanhe os pedidos.',           label: 'Vendas' },
   clientes:      { title: () => 'Clientes',      description: 'Conheça quem compra de você.',               label: 'Clientes' },
   estoque:       { title: () => 'Estoque',       description: 'Controle entradas, saídas e níveis mínimos.', label: 'Estoque' },
+  assistente:    { title: () => 'Assistente',    description: 'Consulte os dados registrados e encaminhe dúvidas quando necessário.', label: 'Assistente' },
   financeiro:    { title: () => 'Financeiro',    description: 'Receitas, despesas e saldo do período.',     label: 'Financeiro' },
   relatorios:    { title: () => 'Relatórios',    description: 'Analise os números do negócio.',             label: 'Relatórios' },
   integracoes:   { title: () => 'Integrações',   description: 'Conecte o Memomi Hub a outros serviços.',    label: 'Integrações' },

@@ -5,12 +5,18 @@
 
 # Dependências (quando o backend existir)
 node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
 
 # Banco de dados local (quando o SQLite existir)
 *.sqlite
 *.sqlite-*
 *.db
 *.db-*
+*.log
+.pytest_cache/
 
 # Arquivos do sistema
 .DS_Store

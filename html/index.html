@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="../css/dashboard.css">
   <link rel="stylesheet" href="../css/sales.css">
   <link rel="stylesheet" href="../css/feature-pages.css">
+  <link rel="stylesheet" href="../css/assistant.css">
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
@@ -81,6 +82,7 @@
           <li><a class="nav__link" href="#vendas" data-page="vendas" title="Vendas"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg><span class="nav__label">Vendas</span></a></li>
           <li><a class="nav__link" href="#clientes" data-page="clientes" title="Clientes"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span class="nav__label">Clientes</span></a></li>
           <li><a class="nav__link" href="#estoque" data-page="estoque" title="Estoque"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="nav__label">Estoque</span></a></li>
+          <li><a class="nav__link" href="#assistente" data-page="assistente" title="Assistente"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg><span class="nav__label">Assistente</span></a></li>
           <li><a class="nav__link" href="#financeiro" data-page="financeiro" title="Financeiro"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg><span class="nav__label">Financeiro</span></a></li>
           <li><a class="nav__link" href="#relatorios" data-page="relatorios" title="Relatórios"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span class="nav__label">Relatórios</span></a></li>
         </ul>
@@ -513,6 +515,50 @@
             <div id="rep-table"></div>
             <p class="muted report-note" id="rep-note"></p>
           </section>
+        </section>
+
+        <section class="page" data-page="assistente" hidden>
+          <div class="assistant-layout">
+            <section class="panel assistant-chat" aria-label="Conversa com o assistente Memomi">
+              <div class="assistant-chat__header">
+                <div>
+                  <h2>Memomi Assistente</h2>
+                  <p class="muted">Consultas baseadas nos dados já registrados no Hub.</p>
+                </div>
+                <div class="assistant-chat__actions">
+                  <label class="sr-only" for="assistant-history">Conversas anteriores</label>
+                  <select class="input" id="assistant-history" aria-label="Conversas anteriores">
+                    <option value="">Conversa atual</option>
+                  </select>
+                  <button class="btn btn--secondary" id="assistant-new" type="button">Nova conversa</button>
+                </div>
+              </div>
+
+              <div class="assistant-disclosure" role="note">
+                <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>
+                <p>Classificação por regras em Python. Não há um modelo de IA conectado; respostas sem dados confirmados são encaminhadas para atendimento humano.</p>
+              </div>
+
+              <div class="assistant-messages" id="assistant-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+              <p class="assistant-feedback" id="assistant-feedback" role="status" hidden></p>
+
+              <form class="assistant-composer" id="assistant-form">
+                <label class="sr-only" for="assistant-input">Digite sua pergunta</label>
+                <textarea class="input" id="assistant-input" name="message" rows="2" maxlength="2000"
+                  placeholder="Pergunte sobre um produto, estoque ou pedido..." required></textarea>
+                <button class="btn btn--primary" id="assistant-send" type="submit">Enviar</button>
+                <small>Não envie CPF, e-mail ou dados de pagamento.</small>
+              </form>
+            </section>
+
+            <aside class="panel assistant-examples">
+              <h3>Experimente perguntar</h3>
+              <button class="assistant-suggestion" type="button" data-assistant-suggestion="Qual o preço do caderno lilás?">Qual o preço de um produto?</button>
+              <button class="assistant-suggestion" type="button" data-assistant-suggestion="Tem estoque do caderno lilás?">Quanto há em estoque?</button>
+              <button class="assistant-suggestion" type="button" data-assistant-suggestion="Qual o status do pedido 12345?">Consultar um pedido</button>
+              <button class="assistant-suggestion" type="button" data-assistant-suggestion="Quero falar com uma pessoa">Pedir atendimento humano</button>
+            </aside>
+          </div>
         </section>
 
         <section class="page" data-page="integracoes" hidden>

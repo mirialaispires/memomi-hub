@@ -27,6 +27,7 @@ COPY assets/ ./assets/
 # Configura o ambiente
 ENV NODE_ENV=production
 ENV PORT=3000
+ENV PYTHON_BIN=python3
 
 EXPOSE 3000
 

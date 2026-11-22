@@ -17,6 +17,7 @@ import { healthRouter } from './routes/health.js';
 import { financialRouter } from './routes/financial.js';
 import { nuvemshopRouter } from './routes/nuvemshop.js';
 import { dataRouter } from './routes/data.js';
+import { assistantRouter } from './routes/assistant.js';
 
 const staticOptions = {
   dotfiles: 'ignore',
@@ -82,6 +83,7 @@ export function createApp() {
   app.use('/api/auth', authRouter);
   app.use('/api/financial', financialRouter);
   app.use('/api/data', dataRouter);
+  app.use('/api/assistant', assistantRouter);
   app.use('/api/nuvemshop', nuvemshopRouter);
   app.use('/api', healthRouter);
   app.use('/api', (req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));

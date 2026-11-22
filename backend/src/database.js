@@ -148,6 +148,55 @@ database.exec(`
     imported_at TEXT NOT NULL,
     result TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS assistant_conversations (
+    id TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, id)
+  );
+
+  CREATE INDEX IF NOT EXISTS assistant_conversations_user_updated_idx
+    ON assistant_conversations(user_id, updated_at DESC);
+
+  CREATE TABLE IF NOT EXISTS assistant_messages (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    conversation_id TEXT NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+    content TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (user_id, conversation_id)
+      REFERENCES assistant_conversations(user_id, id) ON DELETE CASCADE
+  );
+
+  CREATE INDEX IF NOT EXISTS assistant_messages_conversation_idx
+    ON assistant_messages(user_id, conversation_id, created_at, id);
+
+  CREATE TABLE IF NOT EXISTS assistant_intents (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    conversation_id TEXT NOT NULL,
+    message_id TEXT NOT NULL UNIQUE REFERENCES assistant_messages(id) ON DELETE CASCADE,
+    intent TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (user_id, conversation_id)
+      REFERENCES assistant_conversations(user_id, id) ON DELETE CASCADE
+  );
+
+  CREATE TABLE IF NOT EXISTS assistant_interactions (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    conversation_id TEXT NOT NULL,
+    message_id TEXT NOT NULL REFERENCES assistant_messages(id) ON DELETE CASCADE,
+    intent_id TEXT NOT NULL REFERENCES assistant_intents(id) ON DELETE CASCADE,
+    source TEXT NOT NULL CHECK (source = 'rules'),
+    requires_human INTEGER NOT NULL CHECK (requires_human IN (0, 1)),
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (user_id, conversation_id)
+      REFERENCES assistant_conversations(user_id, id) ON DELETE CASCADE
+  );
 `);
 database.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(Date.now());
 

@@ -298,6 +298,27 @@ Fórmulas e limitações:
   para custo variável/despesa fixa. Calcula em memória, não altera dados reais e
   não é uma previsão garantida.
 
+## Memomi Assistente
+
+O assistente acrescenta uma interface na navegação do Hub e as rotas
+autenticadas `GET /api/assistant/status`, `POST /api/assistant/messages`,
+`GET /api/assistant/conversations` e
+`GET /api/assistant/conversations/:id/messages`. Mensagens aceitam até 2.000
+caracteres, gravações exigem CSRF e são limitadas a 20 por minuto.
+
+O backend invoca `assistant/intent_classifier.py` usando `PYTHON_BIN` (padrão
+`python` no Windows e `python3` nos demais sistemas). Esse classificador usa
+somente regras e a biblioteca padrão do Python; nenhum modelo de IA ou API
+externa está conectado. As respostas consultam os registros operacionais da
+conta e os dados Nuvemshop previamente sincronizados. Não havendo informação
+confirmada, a resposta sinaliza a limitação ou atendimento humano.
+
+As tabelas `assistant_conversations`, `assistant_messages`,
+`assistant_intents` e `assistant_interactions` são adicionadas ao SQLite
+existente com escopo por usuário. Execute `py -m unittest discover -s
+assistant -p "test_*.py"` dentro de `backend/` para os testes Python; `npm test`
+também cobre as rotas, a validação, as consultas e o histórico.
+
 ## Segurança
 
 - Credenciais e variáveis locais ficam em `backend/.env`, que não deve ser

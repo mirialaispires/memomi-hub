@@ -41,6 +41,7 @@ export const config = {
   backendDir,
   databasePath: path.resolve(backendDir, process.env.DATABASE_PATH ?? 'data/memomi.sqlite'),
   sessionSecret: process.env.SESSION_SECRET ?? '',
+  pythonBin: process.env.PYTHON_BIN ?? (process.platform === 'win32' ? 'python' : 'python3'),
   nuvemshopAccessToken: process.env.NUVEMSHOP_ACCESS_TOKEN?.trim() ?? '',
   nuvemshopStoreId: process.env.NUVEMSHOP_STORE_ID?.trim() ?? '',
   nuvemshopSyncIntervalMinutes,

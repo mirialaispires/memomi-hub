@@ -1,17 +1,20 @@
 # Memomi Hub
 
-O Memomi Hub é um painel web para apoiar a gestão de uma loja: reúne produtos,
-clientes, vendas, estoque, relatórios e informações financeiras em uma
-interface única. O backend persiste os dados no SQLite e integra, de forma
-opcional, os dados da loja na Nuvemshop. O módulo Memomi Assistente adiciona
-consultas conversacionais com classificação de intenções baseada em regras.
+![Memomi Hub · Painel de gestão de loja](docs/capa.png)
 
-## Problema que resolve
+O Memomi Hub centraliza produtos, clientes, vendas, estoque, relatórios e informações financeiras de uma loja. A integração opcional à Nuvemshop sincroniza dados existentes. O assistente em Python classifica perguntas por regras e consulta os dados disponíveis no painel.
 
-Operações de uma pequena loja podem ficar espalhadas entre planilhas, telas e
-serviços diferentes. O Hub centraliza registros operacionais e financeiros,
-apresenta os dados da Nuvemshop sincronizados e oferece uma forma direta de
-consultar produtos, estoque e status de pedidos já armazenados.
+**Stack:** HTML, CSS, JavaScript, Node.js, Express, SQLite, Python e API REST da Nuvemshop.
+
+**Para explorar o código:** [Servidor Express](backend/src/server.js) · [Classificador em Python](backend/assistant/intent_classifier.py) · [Testes da API](backend/test/assistant.test.js)
+
+## Comece pelo ambiente local
+
+Siga [Requisitos e instalação](#requisitos-e-instalação) para instalar a partir de backend/, configurar uma sessão local, criar a conta administrativa e iniciar o painel. A aplicação funciona localmente sem credenciais da Nuvemshop. Os testes de integração usam respostas controladas.
+
+## Decisão técnica
+
+O Express concentra autenticação, validação e acesso a dados. O processo Python recebe a mensagem para classificar a intenção. As consultas ficam no backend Node.js, com instruções predefinidas e escopo da conta autenticada.
 
 ## Funcionalidades
 
@@ -274,3 +277,7 @@ Nuvemshop.
 - Definir política de retenção e interface para exclusão de conversas.
 - Evoluir permissões administrativas para separar acesso interno de eventual
   atendimento público.
+
+## Licença
+
+O repositório ainda não contém um arquivo de licença. Os direitos sobre imagens, marcas e outros materiais de terceiros pertencem aos respectivos titulares.

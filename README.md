@@ -1,10 +1,12 @@
 # Memomi Hub
 
-![Memomi Hub · Painel de gestão de loja](docs/capa.png)
+![Memomi Hub · Painel de gestão de loja](docs/capa-memomi.jpg)
 
 O Memomi Hub centraliza produtos, clientes, vendas, estoque, relatórios e informações financeiras de uma loja. A integração opcional à Nuvemshop sincroniza dados existentes. O assistente em Python classifica perguntas por regras e consulta os dados disponíveis no painel.
 
 **Stack:** HTML, CSS, JavaScript, Node.js, Express, SQLite, Python e API REST da Nuvemshop.
+
+[Leia o case de produto](docs/case-de-produto.md)
 
 **Para explorar o código:** [Servidor Express](backend/src/server.js) · [Classificador em Python](backend/assistant/intent_classifier.py) · [Testes da API](backend/test/assistant.test.js)
 

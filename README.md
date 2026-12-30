@@ -1,8 +1,10 @@
 # Memomi Hub
 
-![Memomi Hub — fluxo transacional de catálogo, venda e estoque](docs/portfolio-cover.svg)
-
 **Painel de gestão comercial que centraliza catálogo, estoque, vendas, clientes e finanças de uma pequena loja, com integração opcional à Nuvemshop.**
+
+![Captura real do dashboard do Memomi Hub em execução local, com vendas e estoque fictícios](docs/screenshots/dashboard.webp)
+
+*Interface real em execução local. Todos os produtos, clientes, pedidos e valores são fictícios; nenhuma base de produção foi utilizada.*
 
 [Case de produto](docs/case-de-produto.md) · [Executar localmente](#requisitos-e-instalação) · [Guia técnico](docs/guia-tecnico.md) · [API e backend](backend/README.md)
 
@@ -18,6 +20,17 @@ Uma venda não termina no pagamento: é preciso consultar o catálogo, validar a
 | Financeiro | Receitas, despesas, saldo informado e análises com dados registrados. |
 | E-commerce | Sincronização opcional de produtos, variantes, clientes, pedidos e categorias da Nuvemshop. |
 | Memomi Assistente | Classificação de intenções em Python e consultas aos dados disponíveis, com sinalização de atendimento humano. |
+
+## Interface em execução
+
+O painel foi executado com o backend real e uma base SQLite temporária, abastecida pelas APIs autenticadas. As imagens mostram o funcionamento da interface, não um mockup.
+
+| Vendas | Assistente interno |
+| --- | --- |
+| [![Tela de vendas do Memomi Hub com pedidos demonstrativos](docs/screenshots/vendas.webp)](docs/screenshots/vendas.webp) | [![Assistente do Memomi Hub respondendo sobre estoque fictício e prazo indisponível](docs/screenshots/assistente.webp)](docs/screenshots/assistente.webp) |
+| Consulta e acompanhamento de pedidos. | Consulta real do estoque local, com sinalização de atendimento humano quando o prazo de entrega não está registrado. |
+
+[Sobre a captura e os dados de demonstração](docs/screenshots/README.md)
 
 ## Engenharia em destaque
 
@@ -77,6 +90,8 @@ npm start
 Abra [localhost:3000](http://localhost:3000). O painel não possui credenciais administrativas públicas. Para configurar a integração externa, consulte o [manual do backend](backend/README.md#integração-com-a-nuvemshop).
 
 ## Qualidade e testes
+
+[Ver execuções da CI no GitHub Actions](https://github.com/mirialaispires/memomi-hub/actions/workflows/memomi-ci.yml) · [Primeira execução concluída](https://github.com/mirialaispires/memomi-hub/actions/runs/52648980174)
 
 A aplicação possui testes de integração para autenticação, isolamento de dados, transações de venda/estoque, sincronização Nuvemshop e rotas do assistente. O classificador também possui testes unitários independentes.
 

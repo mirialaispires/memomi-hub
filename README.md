@@ -1,5 +1,7 @@
 # Memomi Hub
 
+[![Testes do backend](https://github.com/mirialaispires/memomi-hub/actions/workflows/memomi-ci.yml/badge.svg)](https://github.com/mirialaispires/memomi-hub/actions/workflows/memomi-ci.yml)
+
 **Painel de gestão comercial que centraliza catálogo, estoque, vendas, clientes e finanças de uma pequena loja, com integração opcional à Nuvemshop.**
 
 ![Captura real do dashboard do Memomi Hub em execução local, com vendas e estoque fictícios](docs/screenshots/dashboard.webp)

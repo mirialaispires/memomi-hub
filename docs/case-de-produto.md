@@ -1,18 +1,44 @@
 # Memomi Hub · Case de produto
-## Problema de negócio
-Uma loja pequena pode manter catálogo, pedidos, estoque e controles financeiros em ferramentas diferentes. Isso dificulta saber o que está disponível, acompanhar uma venda e consultar o que foi registrado. O Memomi Hub propõe reunir essas tarefas em um painel para operação e consulta.
-## O que já está implementado
-- Cadastro de produtos e clientes, registro e cancelamento de vendas, movimentações de estoque e visualização financeira e de relatórios.
-- Regras de venda no servidor. A operação consulta o preço no catálogo, verifica o saldo e registra a venda com a movimentação em uma transação SQLite. O cancelamento devolve as unidades ao estoque.
-- Sincronização opcional, no servidor, de produtos, variantes, clientes, pedidos e categorias da Nuvemshop. O painel pode operar com dados locais sem credenciais da plataforma.
-- Assistente interno que reconhece intenções por regras em Python e usa os dados disponíveis para responder a perguntas sobre produtos, estoque e pedidos. Se faltarem informações ou a pergunta exigir julgamento, sinaliza a necessidade de atendimento humano.
-## Decisões de arquitetura
-**Frontend em HTML, CSS e JavaScript → API REST em Node.js e Express → SQLite.** O Express mantém a sessão, valida as operações e controla o acesso aos dados. O processo local em Python classifica a intenção da mensagem. A consulta fica no Express, com escopo da conta autenticada. A integração com a Nuvemshop sincroniza pelo servidor e mantém os dados importados em tabelas próprias.
-## Como avaliar o case
-1. Percorra o fluxo de catálogo, venda e estoque e veja onde a transação mantém os registros consistentes.
-2. Compare o funcionamento local com a sincronização opcional. Os testes da integração usam respostas controladas.
-3. Veja como o assistente lida com dados ausentes e sinaliza situações que exigem atendimento humano.
-## Limites e próximos passos
-O painel e o assistente são voltados à operação interna. A integração real depende de credenciais e sincronização. Retenção do histórico, cadastro de FAQs e permissões mais granulares são evoluções previstas. Demonstração pública, adoção comercial e resultados em produção não foram verificados.
 
-[Repositório](https://github.com/mirialaispires/memomi-hub) · [Instalação local](https://github.com/mirialaispires/memomi-hub#requisitos-e-instala%C3%A7%C3%A3o) · [Documentação do backend](https://github.com/mirialaispires/memomi-hub/blob/main/backend/README.md) · [Teste do fluxo venda–estoque](https://github.com/mirialaispires/memomi-hub/blob/main/backend/test/data-persistence.test.js)
+> Da venda registrada ao estoque atualizado: consistência dos dados em um painel de gestão comercial.
+
+[← Voltar ao repositório](../README.md) · [Guia técnico](guia-tecnico.md)
+
+## Contexto
+
+Pequenos negócios podem depender de planilhas, ferramentas de catálogo e registros financeiros que não se comunicam. O projeto foi concebido para uma necessidade real de gestão de loja relatada pela autora; a aplicação reúne operação e consulta em um painel autenticado, com uso local e integração opcional à Nuvemshop.
+
+## Fluxo central: registrar uma venda
+
+**Objetivo:** impedir que uma venda seja registrada sem a movimentação correspondente de estoque.
+
+1. O usuário seleciona produtos locais e quantidades.
+2. O servidor valida os itens, a disponibilidade, os preços do catálogo e o desconto.
+3. A transação SQLite grava a venda, atualiza os saldos e registra o histórico de movimentações.
+4. Se a operação falha, as alterações não devem ser aplicadas parcialmente. Cancelar uma venda devolve as unidades ao estoque.
+
+O exemplo concreto pode ser reproduzido pelos testes existentes: um produto fictício parte de um estoque conhecido, uma venda altera seu saldo, e tentativas inválidas são rejeitadas. Confira a [rota de vendas](../backend/src/routes/data.js) e o [teste de persistência](../backend/test/data-persistence.test.js).
+
+## Decisões e trade-offs
+
+| Decisão | Benefício | Limite |
+| --- | --- | --- |
+| Transação no SQLite | Venda e estoque permanecem consistentes na mesma operação. | O projeto usa uma instância de banco local; escalabilidade distribuída não é uma meta verificada. |
+| Snapshots da Nuvemshop em tabelas dedicadas | Dados sincronizados podem ser consultados sem duplicação por ID remoto. A operação local não exige token. | A atualização depende da sincronização e não representa necessariamente o estado remoto em tempo real. |
+| Classificação de intenções em Python | Respostas reproduzíveis e baseadas nos registros disponíveis. | O classificador não é um LLM, não entende toda formulação e não inventa informações ausentes. |
+| Sessão e CSRF no Express | O backend valida o acesso às operações e protege o envio de requisições. | O assistente é interno, e permissões mais granulares são uma evolução prevista. |
+
+## O que avaliar
+
+- **Integridade comercial:** o preço e a quantidade disponíveis são determinados no servidor, e não aceitos como verdade a partir do navegador.
+- **Integrações:** [sincronizações e upserts](../backend/src/nuvemshop/repository.js) preservam os identificadores remotos; os [testes](../backend/test/nuvemshop.test.js) usam respostas controladas.
+- **Privacidade e confiabilidade:** o [classificador Python](../backend/assistant/intent_classifier.py) usa regras e a biblioteca padrão; o [serviço Node](../backend/src/assistant/service.js) consulta dados registrados e sinaliza atendimento humano quando não é possível responder.
+- **Testabilidade:** o [teste de integração do assistente](../backend/test/assistant.test.js) cobre autenticação, validação e histórico.
+
+## Situação e próximos passos
+
+O código implementa operações locais, sincronização opcional e o assistente interno. A integração real depende de credenciais válidas, o uso público não está demonstrado e resultados de adoção ou desempenho em produção não foram verificados. Por isso, este case não afirma percentuais de economia, usuários ativos ou métricas comerciais.
+
+Evoluções possíveis: demonstração isolada com base fictícia, retenção de histórico, cadastro de FAQs e permissões mais granulares.
+
+[Executar a aplicação](../README.md#requisitos-e-instalação) · [Documentação do backend](../backend/README.md)

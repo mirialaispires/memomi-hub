@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title desc">
+  <title id="title">Memomi Hub — Gestão comercial e integração de e-commerce</title>
+  <desc id="desc">Capa editorial com um diagrama de fluxo das operações locais: catálogo, venda e estoque, unidos por uma transação SQLite.</desc>
+  <rect width="1200" height="340" rx="20" fill="#241D29"/>
+  <rect x="0" y="0" width="12" height="340" rx="6" fill="#CB9DB8"/>
+  <path d="M620 34V306" stroke="#514353"/>
+  <text x="54" y="61" fill="#D5B3CF" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2">GESTÃO COMERCIAL</text>
+  <text x="51" y="144" fill="#FFF2E5" font-family="Georgia, serif" font-size="64" font-weight="700">Memomi Hub</text>
+  <text x="54" y="194" fill="#E0CCD8" font-family="Arial, sans-serif" font-size="24">Uma operação, dados consistentes.</text>
+  <path d="M54 229H565" stroke="#6D556C"/>
+  <text x="54" y="264" fill="#E9DBD0" font-family="Arial, sans-serif" font-size="18">Node.js · Express · SQLite · Python</text>
+  <text x="54" y="293" fill="#D5B3CF" font-family="Arial, sans-serif" font-size="16">API REST  /  Nuvemshop</text>
+  <text x="656" y="61" fill="#D5B3CF" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="1.6">FLUXO DE VENDA LOCAL</text>
+  <g font-family="Arial, sans-serif">
+    <rect x="653" y="86" width="490" height="179" rx="15" fill="#352B3B" stroke="#7B6279"/>
+    <rect x="672" y="105" width="135" height="86" rx="10" fill="#F1E3D5"/>
+    <text x="686" y="133" font-size="12" font-weight="700" fill="#805A75">01  ·  CATÁLOGO</text>
+    <text x="686" y="158" font-size="16" font-weight="700" fill="#302333">Preço e saldo</text>
+    <text x="686" y="178" font-size="13" fill="#59475A">Validação</text>
+    <path d="M807 148H828" stroke="#CB9DB8" stroke-width="2.5"/><path d="M823 143L829 148L823 153" stroke="#CB9DB8" stroke-width="2.5" fill="none"/>
+    <rect x="833" y="105" width="128" height="86" rx="10" fill="#C99CB8"/>
+    <text x="846" y="133" font-size="12" font-weight="700" fill="#3E2B40">02  ·  VENDA</text>
+    <text x="846" y="158" font-size="16" font-weight="700" fill="#302333">Registro</text>
+    <text x="846" y="178" font-size="13" fill="#49344B">Total calculado</text>
+    <path d="M961 148H982" stroke="#CB9DB8" stroke-width="2.5"/><path d="M977 143L983 148L977 153" stroke="#CB9DB8" stroke-width="2.5" fill="none"/>
+    <rect x="987" y="105" width="136" height="86" rx="10" fill="#E5DECD"/>
+    <text x="1001" y="133" font-size="12" font-weight="700" fill="#66574C">03  ·  ESTOQUE</text>
+    <text x="1001" y="158" font-size="16" font-weight="700" fill="#302333">Baixa</text>
+    <text x="1001" y="178" font-size="13" fill="#59475A">Movimentação</text>
+    <path d="M689 207V224H1105V207" fill="none" stroke="#CB9DB8" stroke-width="2"/>
+    <text x="897" y="248" text-anchor="middle" font-size="16" font-weight="700" fill="#F1E3D5">Transação SQLite</text>
+  </g>
+  <text x="897" y="295" text-anchor="middle" fill="#DCC9D8" font-family="Arial, sans-serif" font-size="15">Registro e estoque: uma única operação atômica</text>
+</svg>

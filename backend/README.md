@@ -6,14 +6,17 @@ e aplica cabeçalhos de segurança com Helmet.
 
 ## Requisitos
 
-- Node.js 20 ou superior
-- Uma instalação de dependências concluída com `npm install`
+- Node.js 22 ou superior (requisito da versão de `better-sqlite3` no lockfile).
+- Python 3.10 ou superior para o assistente.
+- Uma instalação de dependências concluída com `npm ci`.
 
 ## Rodar no Windows
 
 ```powershell
 cd backend
+npm ci
 Copy-Item .env.example .env
+# Defina PYTHON_BIN para seu interpretador Python (python no Windows, python3 em geral no Linux/macOS).
 # Gere uma chave aleatória; copie o resultado para SESSION_SECRET no .env.
 node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 npm run create-admin

@@ -1,0 +1,52 @@
+name: Testes do backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'js/**'
+      - 'html/**'
+      - 'css/**'
+      - 'assets/**'
+      - '.github/workflows/memomi-ci.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'js/**'
+      - 'html/**'
+      - 'css/**'
+      - 'assets/**'
+      - '.github/workflows/memomi-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      PYTHON_BIN: python3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependências
+        run: npm ci
+      - name: Testes Node.js
+        run: npm test
+      - name: Testes Python
+        run: python3 -m unittest discover -s assistant -p 'test_*.py'
